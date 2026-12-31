@@ -1,0 +1,142 @@
+"use client";
+import Link from "next/link";
+import { ArmchairIcon as Armchair } from "@phosphor-icons/react/dist/csr/Armchair";
+import { CaretDownIcon as CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CaretLeftIcon as CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon as CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { PauseIcon as Pause } from "@phosphor-icons/react/dist/csr/Pause";
+import { PencilSimpleLineIcon as PencilSimpleLine } from "@phosphor-icons/react/dist/csr/PencilSimpleLine";
+import { PlayIcon as Play } from "@phosphor-icons/react/dist/csr/Play";
+import { ChatCircleIcon as ChatCircle } from "@phosphor-icons/react/dist/csr/ChatCircle";
+import { CheckCircleIcon as CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CompassIcon as Compass } from "@phosphor-icons/react/dist/csr/Compass";
+import { ExportIcon as Export } from "@phosphor-icons/react/dist/csr/Export";
+import { GiftIcon as Gift } from "@phosphor-icons/react/dist/csr/Gift";
+import { HandbagIcon as Handbag } from "@phosphor-icons/react/dist/csr/Handbag";
+import { HeartIcon as Heart } from "@phosphor-icons/react/dist/csr/Heart";
+import { MagnifyingGlassIcon as MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { MinusIcon as Minus } from "@phosphor-icons/react/dist/csr/Minus";
+import { PlusIcon as Plus } from "@phosphor-icons/react/dist/csr/Plus";
+import { EnvelopeSimpleIcon as Envelope } from "@phosphor-icons/react/dist/csr/EnvelopeSimple";
+import { InstagramLogoIcon as Instagram } from "@phosphor-icons/react/dist/csr/InstagramLogo";
+import { SketchLogoIcon as SketchLogo } from "@phosphor-icons/react/dist/csr/SketchLogo";
+import { SignOutIcon as SignOut } from "@phosphor-icons/react/dist/csr/SignOut";
+import { SlidersHorizontalIcon as SlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
+import { TShirtIcon as TShirt } from "@phosphor-icons/react/dist/csr/TShirt";
+import { UserIcon as User } from "@phosphor-icons/react/dist/csr/User";
+import { UserCircleIcon as UserCircle } from "@phosphor-icons/react/dist/csr/UserCircle";
+import { UserRectangleIcon as UserRectangle } from "@phosphor-icons/react/dist/csr/UserRectangle";
+import { WarningCircleIcon as WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { XIcon as X } from "@phosphor-icons/react/dist/csr/X";
+import type { ReactNode } from "react";
+import { allStores, getStore, img, imgSize, rupees, type ShelfId, type Choice, type Piece, type Store } from "@/lib/data";
+import { useShop } from "./shop";
+
+// The app's one icon set: Phosphor, regular weight, filled when something is on. Imported one by one to keep the bundle small.
+const icons = {
+  search: MagnifyingGlass, heart: Heart, bag: Handbag, chat: ChatCircle, plus: Plus, minus: Minus, share: Export, down: CaretDown, left: CaretLeft, right: CaretRight, pause: Pause, play: Play, close: X, gift: Gift, ok: CheckCircle, error: WarningCircle,
+  mail: Envelope, instagram: Instagram, explore: Compass, profile: UserCircle, account: User, preferences: SlidersHorizontal, logout: SignOut,
+  wear: TShirt, home: Armchair, portraits: UserRectangle, jewellery: SketchLogo, personalised: PencilSimpleLine,
+};
+export type IconName = keyof typeof icons;
+export const Icon = ({ name, fill, className = "" }: { name: IconName; fill?: boolean; className?: string }) => {
+  const Glyph = icons[name];
+  return <Glyph className={`icon ${className}`} weight={fill ? "fill" : "regular"} aria-hidden="true" />;
+};
+
+// Two-tone version in a logo colour, for the categories. "All" is the logo mark itself.
+export const CraftIcon = ({ name }: { name: "all" | ShelfId }) => {
+  if (name === "all") return <Mark className="craft" />;
+  const Glyph = icons[name];
+  return <Glyph className={`craft craft-${name}`} weight="duotone" aria-hidden="true" />;
+};
+
+export const Mark = ({ className = "mark" }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 206 206" aria-hidden="true">
+    <path d="M94 0A100 103 0 0 0 94 206Q100 206 100 200V6Q100 0 94 0Z" fill="var(--logo-gold)" />
+    <path d="M112 0H200Q206 0 206 6V41A50 50 0 0 1 106 41V6Q106 0 112 0Z" fill="var(--logo-red)" />
+    <path d="M112 106H198Q206 106 206 114V200Q206 206 200 206A94 94 0 0 1 106 112Q106 106 112 106Z" fill="var(--logo-green)" />
+  </svg>
+);
+
+export const initials = (store: Store) => {
+  const names = store.maker.split(" ");
+  return (names[0][0] + (names.length > 1 ? names.at(-1)![0] : "")).toUpperCase();
+};
+// Each maker keeps the same logo colour everywhere: 0 mustard, 1 green, 2 red
+export const makerTone = (store: Store) => allStores().indexOf(store) % 3;
+
+// A maker's photo, or their initials until there is one
+export function MakerPhoto({ store, className = "" }: { store: Store; className?: string }) {
+  if (store.photo) return <img className={`maker-photo ${className}`} src={img(store.photo)} alt="" />;
+  return <span className={`maker-photo ${className}`} data-tone={makerTone(store)} aria-hidden="true">{initials(store)}</span>;
+}
+
+export function SaveButton({ piece, label }: { piece: Piece; label?: boolean }) {
+  const { saved, toggleSaved } = useShop();
+  const on = saved.includes(piece.slug);
+  return (
+    <button type="button" className={label ? "btn line" : "round save"} aria-pressed={on} aria-label={`${on ? "Remove" : "Save"} ${piece.name}`} onClick={() => toggleSaved(piece.slug)}>
+      <Icon name="heart" fill={on} />{label && (on ? "Saved" : "Save")}
+    </button>
+  );
+}
+
+// note replaces the store link, action sits beside the price, children open below it
+export function PieceCard({ piece, note, action, children }: { piece: Piece; note?: string; action?: ReactNode; children?: ReactNode }) {
+  const store = getStore(piece.store)!;
+  return (
+    <article className="card">
+      <Link href={`/pieces/${piece.slug}`} className="card-link">
+        <span className="shot"><img src={img(piece.image)} {...imgSize(piece.image)} alt={piece.alt} loading="lazy" /></span>
+        <span className="card-name">{piece.name}</span>
+      </Link>
+      {note ? <span className="card-note">{note}</span> : <Link href={`/stores/${store.slug}`} className="card-store">{store.name}</Link>}
+      <span className="card-meta"><span><b>{piece.options.some((o) => o.choices.some((c) => c.add)) && "from "}{rupees(piece.price)}</b> <span>Made in {piece.days} days</span></span>{action}</span>
+      {children}
+      <SaveButton piece={piece} />
+    </article>
+  );
+}
+
+export function OptionPicker({ piece, choice, onChange, id }: { piece: Piece; choice: Choice; onChange: (c: Choice) => void; id: string }) {
+  return (
+    <>
+      {piece.options.map((o) => (
+        <fieldset className="opts" key={o.name}>
+          <legend>{o.name}: <span>{choice[o.name] ?? "choose one"}</span></legend>
+          <div className="opt-row">
+            {o.choices.map((c) => (
+              <label key={c.name} className={c.swatch ? "swatch" : "chip"} title={c.name}>
+                <input type="radio" name={`${id}-${o.name}`} checked={choice[o.name] === c.name} onChange={() => onChange({ ...choice, [o.name]: c.name })} aria-label={c.swatch ? c.name : undefined} />
+                {c.swatch ? <i style={{ background: c.swatch }} /> : <span>{c.name}{c.add ? <small> +{rupees(c.add)}</small> : null}</span>}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+    </>
+  );
+}
+
+export function Stepper({ qty, onChange, name }: { qty: number; onChange: (n: number) => void; name: string }) {
+  return (
+    <span className="stepper">
+      <button type="button" aria-label={`One fewer ${name}`} onClick={() => onChange(qty - 1)}><Icon name="minus" /></button>
+      <span aria-live="polite">{qty}</span>
+      <button type="button" aria-label={`One more ${name}`} onClick={() => onChange(qty + 1)}><Icon name="plus" /></button>
+    </span>
+  );
+}
+
+export function BagSummary({ store }: { store?: string }) {
+  const { bag, total, count } = useShop();
+  return (
+    <div className="panel">
+      {count === 0 ? <p className="muted">Your bag is empty. Add a piece{store ? ` from ${store}` : ""} to start an order.</p> : (
+        <p className="sum"><span>{count} {count === 1 ? "piece" : "pieces"} in your bag</span><b>{rupees(total)}</b></p>
+      )}
+      {bag.length > 0 && <Link href="/bag" className="btn solid gold wide">Go to bag</Link>}
+    </div>
+  );
+}

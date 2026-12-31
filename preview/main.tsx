@@ -1,0 +1,32 @@
+import { createRoot } from "react-dom/client";
+import "@fontsource-variable/figtree/index.css";
+import "../app/globals.css";
+import { getPiece, getStore } from "@/lib/data";
+import { ShopProvider } from "@/components/shop";
+import { Header } from "@/components/header";
+import { MarketView } from "@/components/market-view";
+import { StoreView } from "@/components/store-view";
+import { PieceView } from "@/components/piece-view";
+import { BagView } from "@/components/bag-view";
+import { SavedView } from "@/components/saved-view";
+import { MessagesView } from "@/components/messages-view";
+import { ExploreView } from "@/components/explore-view";
+import { AccountView } from "@/components/account-view";
+import { PreferencesView } from "@/components/preferences-view";
+import { FloatingBag } from "@/components/floating-bag";
+import { Footer } from "@/components/footer";
+import { FooterScene, FooterSeam } from "@/components/footer-scene";
+import { usePathname } from "next/navigation";
+function Route() {
+  const [, a, slug] = usePathname().split("/");
+  if (a === "stores" && getStore(slug)) return <StoreView key={slug} slug={slug} />;
+  if (a === "pieces" && getPiece(slug)) return <PieceView key={slug} slug={slug} />;
+  if (a === "bag") return <BagView />;
+  if (a === "saved") return <SavedView />;
+  if (a === "explore") return <ExploreView />;
+  if (a === "account") return <AccountView />;
+  if (a === "preferences") return <PreferencesView />;
+  if (a === "messages") return <MessagesView />;
+  return <MarketView />;
+}
+createRoot(document.getElementById("root")!).render(<ShopProvider><Header /><Route /><Footer scene={<FooterScene />} seam={<FooterSeam />} /><FloatingBag /></ShopProvider>);
