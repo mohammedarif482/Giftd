@@ -57,7 +57,7 @@ export function Footer({ scene, seam }: { scene: ReactNode; seam: ReactNode }) {
       </div>
       {scene}
       {seam}
-      <div className="foot-bar"><div className="wrap"><p>{signOff} <DrawnHeart /></p><p>© 2026 Giftd. All rights reserved</p></div></div>
+      <div className="foot-bar"><div className="wrap"><p>{signOff} <DrawnHeart /></p><p><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>© 2026 Giftd. All rights reserved</p></div></div>
     </footer>
   );
 }
