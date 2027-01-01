@@ -60,6 +60,20 @@ b { font-weight:600 } small { font:400 var(--type-small) var(--font) }
 @keyframes idea-in { from { transform:translateY(18px); opacity:0 } } @keyframes idea-out { from { transform:none; opacity:1 } to { transform:translateY(-18px); opacity:0 } }
 .search button { border:0; background:none; width:32px; height:32px; display:grid; place-items:center; border-radius:50% } .search button .icon { width:14px }
 .search.small { padding-left:12px }
+.results-title { margin-bottom:14px; overflow-wrap:anywhere } .bar[data-results=true] { justify-content:space-between } .bar[data-results=true] .seg { order:-1 }
+/* Suggestions, under whichever search form they belong to */
+.search.mid { position:relative } .hero-search { position:relative }
+.search .sug,.hero-search .sug { position:absolute; z-index:30; top:calc(100% + 8px); left:0; right:0; max-height:min(600px,calc(100svh - 150px)); overflow-y:auto; overscroll-behavior:contain; padding:6px; border:1px solid var(--border); border-radius:var(--r-m); background:var(--bg); box-shadow:var(--shadow); text-align:left }
+.sug p { padding:10px 10px 6px; color:var(--text-muted); overflow-wrap:anywhere } .sug [role=group] + [role=group] { margin-top:4px; padding-top:4px; border-top:1px solid var(--border) }
+.sug-name { display:block; padding:8px 10px 4px; font:500 var(--type-caption) var(--font); color:var(--text-muted) }
+.sug .sug-row { display:flex; align-items:center; gap:12px; width:100%; height:auto; min-height:44px; padding:5px 10px; border:0; border-radius:var(--r-s); background:none; font-weight:400; text-align:left } .sug .sug-row[aria-selected=true] { background:var(--surface) }
+.sug-row > img,.sug-row > .maker-photo { flex:none; width:40px; height:40px; margin:0; border:0; object-fit:cover; font-size:13px } .sug-row > img { border-radius:var(--r-s) } .sug .sug-row > .icon { width:18px; height:18px; color:var(--text-muted) }
+.sug-text { flex:1; min-width:0 } .sug-text,.sug-text > * { overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .sug-text > * { display:block } .sug-row small { color:var(--text-muted) } .sug-price { flex:none } .sug-price b { color:var(--text) }
+.sug-line { display:flex; gap:8px; padding:4px 10px 8px; overflow-x:auto; overscroll-behavior-x:contain; scroll-padding-inline:10px; scrollbar-width:none } .sug-line::-webkit-scrollbar { display:none }
+.sug-chip { flex:none; display:flex; align-items:center; gap:6px; min-height:var(--control); padding:0 12px; border:1px solid var(--border); border-radius:var(--r-full); white-space:nowrap } .sug-chip .icon { width:16px; height:16px; color:var(--text-muted) } .sug-chip[aria-selected=true] { background:var(--surface); border-color:var(--border-strong) }
+.sug .sug-clear { display:block; width:auto; height:auto; min-height:36px; margin-top:4px; padding:0 10px; border:0; border-radius:var(--r-s); background:none; color:var(--brand); font:500 var(--type-small) var(--font) }
+/* The hero's scene cuts off its drawing at the sides only while suggestions reach out of it, and the header's list goes over the page */
+.story-scene:has(.sug) { overflow:clip visible } .hero-in:has(.sug) { z-index:10 } .top:has(.sug) { z-index:22 }
 .actions { display:flex; gap:2px; margin-right:-10px } .actions > a,.profile > button { display:flex; align-items:center; gap:6px; height:36px; padding:0 10px; border:0; background:none; border-radius:var(--r-full); font-weight:500 }
 .actions .icon { width:20px; height:20px } .actions .caret { width:12px; height:12px; transition:transform .15s } [aria-expanded=true] > .caret { transform:rotate(180deg) } :is(.actions > a,.profile > button):hover,.profile > [aria-expanded=true] { background:var(--surface) } .actions [data-on=true] { color:var(--brand) }
 .profile { position:relative } .avatar { width:22px; height:22px; border-radius:50%; background:var(--mark); color:var(--text); font:600 12px/22px var(--font); text-align:center }

@@ -40,6 +40,7 @@ export function Header() {
   const go = (q: string) => {
     const next = new URLSearchParams(searched ? params.toString() : "");
     if (q.trim()) next.set("q", q.trim()); else next.delete("q");
+    next.delete("view"); // a new search starts on All
     const s = next.toString();
     const to = searched ? path : "/";
     router.push(s ? `${to}?${s}` : to);
@@ -50,7 +51,7 @@ export function Header() {
         <Link href="/" className="logo" aria-label="Giftd home"><Mark /><img src={wordmark} alt="" /></Link>
         <form className="search mid" role="search" onSubmit={(e) => { e.preventDefault(); go(text); }}>
           <Icon name="search" />
-          <SearchInput value={text} onChange={setText} />
+          <SearchInput value={text} onChange={setText} onSearch={(q) => { setText(q); go(q); }} />
           {text && <button type="button" aria-label="Clear search" onClick={() => { setText(""); if (current) go(""); }}><Icon name="close" /></button>}
         </form>
         <nav className="actions" aria-label="Your account">

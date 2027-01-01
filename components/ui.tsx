@@ -33,6 +33,7 @@ import { ChartBarIcon as ChartBar } from "@phosphor-icons/react/dist/csr/ChartBa
 import { UserIcon as User } from "@phosphor-icons/react/dist/csr/User";
 import { UserCircleIcon as UserCircle } from "@phosphor-icons/react/dist/csr/UserCircle";
 import { UserRectangleIcon as UserRectangle } from "@phosphor-icons/react/dist/csr/UserRectangle";
+import { ClockCounterClockwiseIcon as Clock } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
 import { WarningCircleIcon as WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { XIcon as X } from "@phosphor-icons/react/dist/csr/X";
 import type { ReactNode } from "react";
@@ -42,7 +43,7 @@ import { useShop } from "./shop";
 
 // The app's one icon set: Phosphor, regular weight, filled when something is on. Imported one by one to keep the bundle small.
 const icons = {
-  search: MagnifyingGlass, heart: Heart, bag: Handbag, chat: ChatCircle, plus: Plus, minus: Minus, share: Export, down: CaretDown, left: CaretLeft, right: CaretRight, pause: Pause, play: Play, close: X, gift: Gift, ok: CheckCircle, error: WarningCircle,
+  search: MagnifyingGlass, recent: Clock, heart: Heart, bag: Handbag, chat: ChatCircle, plus: Plus, minus: Minus, share: Export, down: CaretDown, left: CaretLeft, right: CaretRight, pause: Pause, play: Play, close: X, gift: Gift, ok: CheckCircle, error: WarningCircle,
   photo: Picture, orders: Package, quote: Receipt, admin: ShieldCheck, store: Storefront, people: Users, overview: ChartBar,
   mail: Envelope, instagram: Instagram, explore: Compass, profile: UserCircle, account: User, preferences: SlidersHorizontal, logout: SignOut,
   wear: TShirt, home: Armchair, portraits: UserRectangle, jewellery: SketchLogo, personalised: PencilSimpleLine,

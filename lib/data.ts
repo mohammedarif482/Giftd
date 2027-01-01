@@ -1,5 +1,7 @@
 // What a store and a piece are, and how to look them up. The catalogue itself comes from the database (lib/catalogue.ts)
 // or, until that is connected, from lib/sample.ts. Components read it with useCatalogue().
+import { occasions } from "./explore";
+import { makeIndex, parse } from "./search";
 import { supabaseUrl } from "./supabase";
 
 export type CategoryId = "wear" | "home" | "portraits" | "jewellery";
@@ -65,21 +67,51 @@ export function makeCatalogue(stores: Store[], all: Piece[]) {
   const pieceBy = new Map(pieces.map((p) => [p.slug, p]));
   const getPiece = (slug: string) => pieceBy.get(slug);
   const getStore = (slug: string) => storeBy.get(slug);
-  function findPieces({ q = "", category, gift, sort }: Query): Piece[] {
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const found = pieces.filter((p) => {
+  const storePieces = (slug: string) => pieces.filter((p) => p.store === slug);
+
+  // Built the first time someone searches. The number is how much a match there counts.
+  let index: { pieces: ReturnType<typeof makeIndex<Piece>>; stores: ReturnType<typeof makeIndex<Store>> } | undefined;
+  const makeIndexes = () => ({
+    pieces: makeIndex(pieces, (p) => {
       const s = getStore(p.store)!;
-      const text = [p.name, p.category, p.section, p.alt, p.about, s.name, s.maker, p.gift ? "gift" : "", p.personalised ? "personalised" : ""].join(" ").toLowerCase();
-      return (!category || (category === "personalised" ? p.personalised : p.category === category)) && (!gift || p.gift) && words.every((w) => text.includes(w));
-    });
+      return [[p.name, 10], [s.name, 7], [s.maker, 7], [p.section, 6], [categories.find((c) => c.id === p.category)!.name, 5], [p.personalised ? "personalised" : "", 4], [p.gift ? "gift" : "", 4],
+        [occasions.filter((o) => o.pieces.includes(p.slug)).map((o) => o.name).join(" "), 4], [p.options.flatMap((o) => o.choices.map((c) => c.name)).join(" "), 2], [p.alt, 2], [p.about, 2]];
+    }),
+    stores: makeIndex(stores, (s) => {
+      const own = storePieces(s.slug);
+      return [[s.name, 10], [s.maker, 10], [s.does, 6], [own.map((p) => `${p.category} ${p.section}`).join(" "), 4], [own.map((p) => p.name).join(" "), 3], [s.about, 2]];
+    }),
+  });
+  let last: { q: string; found: { pieces: Piece[]; stores: Store[]; storeFirst: boolean; words: string[] } } | undefined;
+  /** Pieces and stores for what was typed, best first. storeFirst: it reads more like a store's name than a piece's. */
+  function search(q: string) {
+    if (last?.q === q) return last.found; // the suggestions and the results page often ask for the same
+    const { words, max } = parse(q);
+    const { pieces: byPiece, stores: byStore } = (index ??= makeIndexes());
+    let p = byPiece(words), s = byStore(words);
+    // Then words split in two by mistake (neck lace), then whatever matches the most of them
+    if (!p.length && !s.length && words.length > 1) { const one = [words.join("")]; p = byPiece(one); s = byStore(one); }
+    if (!p.length && !s.length && words.length > 1) { p = byPiece(words, true); s = byStore(words, true); }
+    const found = (words.length ? p.map((x) => x.item) : pieces).filter((x) => x.price <= max);
+    const named = s.map((x) => x.item).filter((x) => max === Infinity || storePieces(x.slug).some((y) => y.price <= max));
+    const result = {
+      pieces: found,
+      stores: [...new Set([...named, ...found.map((x) => getStore(x.store)!)])], // the ones that match themselves, then whoever makes the pieces
+      storeFirst: !!s.length && s[0].score > (p[0]?.score ?? 0),
+      words,
+    };
+    last = { q, found: result };
+    return result;
+  }
+  function findPieces({ q = "", category, gift, sort }: Query): Piece[] {
+    const found = (q.trim() ? search(q).pieces : pieces).filter((p) => (!category || (category === "personalised" ? p.personalised : p.category === category)) && (!gift || p.gift));
     if (sort === "low") return found.sort((a, b) => a.price - b.price);
     if (sort === "high") return found.sort((a, b) => b.price - a.price);
     if (sort === "fast") return found.sort((a, b) => a.days - b.days);
     return found;
   }
   return {
-    pieces, stores, getPiece, getStore, findPieces,
-    storePieces: (slug: string) => pieces.filter((p) => p.store === slug),
+    pieces, stores, getPiece, getStore, findPieces, search, storePieces,
     // Each maker keeps the same logo colour everywhere: 0 mustard, 1 green, 2 red
     tone: (slug: string) => Math.max(0, stores.findIndex((s) => s.slug === slug)) % 3,
   };
