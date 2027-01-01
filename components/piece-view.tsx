@@ -7,10 +7,10 @@ import { useCatalogue } from "./catalogue";
 import { Masonry } from "./masonry";
 import { RequestForm } from "./request-form";
 import { useShop } from "./shop";
-import { Icon, OptionPicker, PieceCard, SaveButton, Stepper } from "./ui";
+import { Icon, initials, MakerPhoto, OptionPicker, PieceCard, SaveButton, Stepper } from "./ui";
 
 export function PieceView({ slug }: { slug: string }) {
-  const { getPiece, getStore, storePieces } = useCatalogue();
+  const { getPiece, getStore, storePieces, tone } = useCatalogue();
   const router = useRouter();
   const piece = getPiece(slug)!;
   const store = getStore(piece.store)!;
@@ -19,13 +19,17 @@ export function PieceView({ slug }: { slug: string }) {
   const [qty, setQty] = useState(1);
   const need = missing(piece, choice);
   const more = storePieces(store.slug).filter((p) => p.slug !== slug);
+  const other = more.find((p) => p.image !== piece.image && p.image !== store.cover) ?? more.find((p) => p.image !== piece.image);
   return (
     <main className="wrap page">
       <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Market</Link><span>/</span><Link href={`/stores/${store.slug}`}>{store.name}</Link><span>/</span><span aria-current="page">{piece.name}</span></nav>
       <div className="piece">
         <div className="piece-shot"><img src={img(piece.image)} alt={piece.alt} /></div>
         <div className="piece-info">
-          <h1 className="big">{piece.name}</h1>
+          <div className="piece-name">
+            <h1 className="big">{piece.name}</h1>
+            <Link href={`/stores/${store.slug}`} className="byline"><MakerPhoto store={store} /><span>by <b>{store.maker}</b></span></Link>
+          </div>
           <p className="price">{piece.personalised && <small>Starting from </small>}{rupees(priceOf(piece, choice))}</p>
           <p className="lead">{piece.about}</p>
           <OptionPicker piece={piece} choice={choice} onChange={setChoice} id="piece" />
@@ -54,6 +58,12 @@ export function PieceView({ slug }: { slug: string }) {
             </>
           )}
         </div>
+        <Link href={`/stores/${store.slug}`} className="made-by" data-tone={tone(store.slug)}>
+          {/* The same arch as the Artist spotlight: their photo, or their initials in front of their work */}
+          <span className="portrait"><img src={img(store.photo ?? store.cover)} alt="" data-work={!store.photo} />{!store.photo && <span aria-hidden="true">{initials(store)}</span>}</span>
+          <span className="made-by-text"><small>Made by</small><b>{store.maker}</b><span>{store.about || store.does}</span><em>Visit store<Icon name="right" /></em></span>
+          {other && <img className="made-by-work" src={img(other.image)} alt="" />}
+        </Link>
       </div>
       {more.length > 0 && <section className="more"><h2>More from <Link href={`/stores/${store.slug}`}>{store.name}</Link></h2><Masonry>{more.map((p) => <PieceCard key={p.slug} piece={p} />)}</Masonry></section>}
     </main>

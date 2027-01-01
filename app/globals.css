@@ -4,7 +4,7 @@
   --text:#1a1d1b; --text-muted:#5f6662; --text-on-brand:#fff;
   /* Colour: surfaces and lines. border-strong is for form fields, which need the extra contrast */
   --bg:#fff; --surface:#f4f6f5; --border:#e3e7e4; --border-strong:#868f8a;
-  /* Colour: the logo red is for buying: add to bag, check out, the bag, and the buttons in highlights */
+  /* Colour: the logo red is for buying: add to bag, check out, the bag, the buttons in highlights, and the announcement bar */
   --action:#9a3627; --action-hover:#7d2a1e;
   /* Colour: the logo green is for finding your way: search, messages, links, focus and whatever is selected */
   --brand:#39725c; --brand-hover:#2b5a48; --brand-tint:#e4eee9; --brand-wash:#f4f8f6; --brand-line:#a9c4b8;
@@ -43,6 +43,12 @@ b { font-weight:600 } small { font:400 var(--type-small) var(--font) }
 .icon { width:18px; height:18px; flex:none } .muted { color:var(--text-muted) }
 .big { font:600 var(--type-title) var(--font); letter-spacing:-.015em; text-wrap:balance }
 .lead { font-size:14px; line-height:22px; color:var(--text-muted); max-width:56ch }
+
+/* ---------- Announcement bar. It scrolls away, and the header under it sticks ---------- */
+.announce { background:var(--action); color:var(--text-on-brand) } .announce .wrap { display:flex; align-items:center; gap:8px; min-height:32px }
+.announce p { flex:1; min-width:0; padding:5px 0 5px 36px; text-align:center; font:500 var(--type-small) var(--font); text-wrap:balance } .announce a { text-decoration:underline; text-underline-offset:3px; white-space:nowrap }
+.announce button { flex:none; display:grid; place-items:center; width:28px; height:28px; margin-right:-8px; border:0; border-radius:50%; background:none } .announce button:hover { background:var(--action-hover) } .announce button .icon { width:14px } .announce :focus-visible { outline-color:currentColor }
+.announce[hidden] { display:none }
 
 /* ---------- Header ---------- */
 .top { position:sticky; top:0; z-index:20; background:var(--bg); border-bottom:1px solid var(--border); transition:background .2s,border-color .2s }
@@ -240,7 +246,7 @@ main > .folders:first-child { margin-top:14px }
 /* The bird: across, up and tilt are separate movements, and together they make a curve */
 .bird { position:absolute; z-index:3; left:52.1%; top:24.4%; width:5%; aspect-ratio:100/80; pointer-events:none } .bird-lift,.bird-tilt { width:100%; height:100% } .bird-tilt { position:relative; transform-origin:48% 92% } .bird img { inset:0; width:100% } .bird-wing { visibility:hidden; transform-origin:48% 54% }
 .foot-seam { display:block; width:100%; max-width:2000px; height:auto; margin:6px auto 0; overflow:visible }
-.foot-bar { position:relative; z-index:1; color:#5b5a52 } .foot-bar .wrap { display:flex; justify-content:space-between; gap:4px 24px; padding-block:12px 20px } .foot-bar span { color:var(--logo-red) }
+.foot-bar { position:relative; z-index:1; background:var(--bg); border-top:1px solid var(--border); color:var(--text-muted) } .foot-bar .wrap { display:flex; align-items:center; justify-content:space-between; gap:4px 24px; min-height:48px; padding-block:10px } .drawn-heart { display:inline-block; width:17px; height:17px; margin-left:2px; vertical-align:-3px; color:var(--logo-red) }
 /* Keep the last line clear of the floating bag */
 @media (max-width:1320px) { .foot-bar .wrap { padding-right:104px } }
 .foot-quiet { border-top:1px solid var(--border); color:var(--text-muted) } .foot-quiet .wrap { display:flex; align-items:center; gap:24px; padding-block:18px } .foot-quiet a { display:flex; align-items:center; gap:6px; min-height:36px; color:var(--brand); font-weight:500 } .foot-quiet a:hover { text-decoration:underline; text-underline-offset:3px }
@@ -290,7 +296,16 @@ main > .folders:first-child { margin-top:14px }
 
 /* ---------- Piece ---------- */
 .piece { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px clamp(28px,4.4vw,56px); align-items:start } .piece-shot img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:var(--r-m) } .piece-info { display:grid; gap:18px; max-width:460px }
-.piece-info .big + .price { margin-top:-10px } .price { font:600 var(--type-heading) var(--font) } .buy { display:flex; flex-wrap:wrap; gap:8px } .maker { background:var(--surface); border:0; justify-items:start }
+/* The maker: a line under the piece's name, and a card under its photo. On a phone the card comes after the buying part */
+.piece { grid-template-rows:auto 1fr } .piece-info { grid-column:2; grid-row:1/span 2 }
+.piece-name { display:grid; gap:8px; justify-items:start } .byline { display:flex; align-items:center; gap:8px; color:var(--text-muted) } .byline .maker-photo { width:28px; height:28px; font-size:11px } .byline b { font-weight:500; color:var(--text) } .byline:hover b { color:var(--brand); text-decoration:underline; text-underline-offset:3px }
+.made-by { display:flex; align-items:stretch; gap:18px; min-height:172px; padding-left:20px; border-radius:20px; overflow:hidden; background:color-mix(in srgb,var(--tone) 12%,var(--bg)) }
+.made-by .portrait { align-self:end; flex:none; width:118px; height:148px; border-radius:59px 59px 0 0 } .made-by .portrait > span { padding-top:10px; font-size:46px }
+.made-by-text { flex:1; min-width:0; align-self:center; padding-block:18px } .made-by-text > * { display:block; overflow-wrap:anywhere } .made-by-text small { font-weight:500; color:var(--text-muted) } .made-by-text b { margin:1px 0 4px; font:600 20px/26px var(--font); letter-spacing:-.02em; text-wrap:balance }
+.made-by-text em { display:flex; align-items:center; gap:6px; margin-top:10px; font-style:normal; font-weight:600; color:var(--brand-hover) } .made-by-text em .icon { width:12px; height:12px; transition:transform .2s } .made-by:hover em .icon { transform:translateX(3px) }
+.made-by-work { flex:none; align-self:stretch; width:28%; height:auto; min-height:100%; object-fit:cover; border-radius:100% 0 0 0; transition:border-radius .35s ease } .made-by:hover .made-by-work { border-radius:0 }
+@media (max-width:1100px) { .made-by-work { display:none } .made-by { padding-right:18px } }
+.piece-info .piece-name + .price { margin-top:-4px } .price { font:600 var(--type-heading) var(--font) } .buy { display:flex; flex-wrap:wrap; gap:8px } .maker { background:var(--surface); border:0; justify-items:start }
 .more { margin-top:56px } .more h2,.shelf-list h2 { font:600 var(--type-heading) var(--font) } .more h2 { margin-bottom:16px } .more h2 a,.thread h2 a,.shelf-list h2 a { text-decoration:underline; text-decoration-color:var(--border-strong); text-underline-offset:4px; text-decoration-thickness:1px } :is(.more,.thread,.shelf-list) h2 a:hover { color:var(--brand) }
 
 /* ---------- Bag ---------- */
@@ -337,7 +352,7 @@ label.round { cursor:pointer } .round input[type=file],.btn input[type=file] { p
   /* On the home page the header stays one row high, and its search opens underneath once the hero's own has scrolled away */
   .top[data-hero] .mid { position:absolute; inset:var(--header) 16px auto; margin:0 }  .top[data-hero=past] { border-color:transparent } .top[data-hero=past]::before { content:""; position:absolute; z-index:-1; inset:0 0 -51px; background:var(--bg); border-bottom:1px solid var(--border) } 
   .bar { flex-wrap:wrap } .bar .tools { order:3; flex:1 0 100% }
-  .piece,.bag,.store-body,.inbox { grid-template-columns:minmax(0,1fr); gap:20px } .piece-info { max-width:none } .store-body > .sticky { grid-column:auto } .side,.sticky { position:static } .shelf { display:flex; gap:6px } .shelf button { flex:none; background:var(--surface) }
+  .piece,.bag,.store-body,.inbox { grid-template-columns:minmax(0,1fr); gap:20px } .piece { grid-template-rows:none } .piece-info { grid-area:auto; max-width:none } .store-body > .sticky { grid-column:auto } .side,.sticky { position:static } .shelf { display:flex; gap:6px } .shelf button { flex:none; background:var(--surface) }
   .chats { max-height:none } .inbox[data-open=true] .chats,.inbox[data-open=false] > div { display:none } .back { display:inline-block } .thread { padding:12px }
   .artisans { padding-bottom:20px } .artisans ul { display:flex; gap:12px; scroll-snap-type:x mandatory } .artisans li { flex:0 0 100%; scroll-snap-align:start } @container (min-width:440px) { .artisans li { flex-basis:calc(50% - 6px) } } @container (min-width:660px) { .artisans li { flex-basis:calc((100% - 24px)/3) } }
   .masonry { --gut:12px } .bag .row-main { flex-wrap:wrap; gap:10px 12px } .bag .row-link { flex:1 0 100% } .bag .row-price { margin-left:auto }
@@ -347,7 +362,8 @@ label.round { cursor:pointer } .round input[type=file],.btn input[type=file] { p
   input,textarea,select { font-size:16px } .sort select { font-size:14px }
 }
 @media (max-width:600px) {
-  .foot .street { width:240vw; margin-left:-61vw } .foot-seam { width:200vw } .foot-bar .wrap { flex-direction:column; padding-bottom:28px } .foot nav { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 16px } .foot nav a { padding:7px 0 }
+  .made-by { gap:14px; padding-left:16px } .made-by .portrait { width:100px; height:132px }
+  .foot .street { width:240vw; margin-left:-61vw } .foot-seam { width:200vw } .foot-bar .wrap { flex-direction:column; align-items:flex-start; gap:2px; padding-block:10px 14px } .foot nav { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 16px } .foot nav a { padding:7px 0 }
   .foot-quiet .wrap { flex-wrap:wrap; justify-content:flex-start; gap:4px 20px } .foot-quiet span { flex:1 0 100% }
   .by-occasion { padding-bottom:28px } .by-occasion ul { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px } .by-occasion a { display:block; height:auto } .by-occasion a > span { display:block; padding:12px 12px 10px } .by-occasion b { display:block; font-size:16px } .by-occasion img { height:96px; border-radius:86px 86px 0 0 } .by-occasion li:nth-child(4n+3) img { border-radius:0 86px 0 0 }
   /* On a phone the maker comes first, then the words, then three pieces in a row */

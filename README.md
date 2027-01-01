@@ -61,10 +61,11 @@ Prices, statuses, approvals and who can see what are all enforced in `supabase/m
 All of it lives in the tokens at the top of `app/globals.css`. Use a token, not a one-off value.
 
 - **Type:** Figtree. Seven sizes (caption 12, small 13, body 14, lead 16, heading 18, title 26, display 40) and three weights (400 reading, 500 labels, 600 headings and prices).
-- **Colour:** the three logo colours each have a job. `--action` red is for buying (add to bag, check out, the floating bag, highlight buttons). `--brand` green is for finding your way (search, messages, links, focus, whatever is selected), with `.go` for its filled buttons. `--mark` mustard is for small marks (counts, tags, gifts) and the Go to bag button (`.gold`), always with dark text. Then `--text`, `--bg`, `--surface`, `--border`, and `--success` and `--error` for states.
+- **Colour:** the three logo colours each have a job. `--action` red is for buying (add to bag, check out, the floating bag, highlight buttons) and the announcement bar. `--brand` green is for finding your way (search, messages, links, focus, whatever is selected), with `.go` for its filled buttons. `--mark` mustard is for small marks (counts, tags, gifts) and the Go to bag button (`.gold`), always with dark text. Then `--text`, `--bg`, `--surface`, `--border`, and `--success` and `--error` for states.
 - **Icons:** Phosphor, through `Icon` in `components/ui.tsx`. Regular weight, filled when on. Categories use the two-tone `CraftIcon`.
 - **Highlights:** edit `lib/highlights.ts`. Offers go in the `offers` list there and show first in Today’s updates. `featuredArtisans` picks who is in the Featured artisans cards and the Artist spotlight below them. Real customer stories go in `customerStories`.
 - **Makers' cover and photo:** makers add their own in the partner portal. Cover 2400 x 600, photo 600 x 600. Without a photo, initials show.
+- **Announcement bar:** edit `lib/announcement.ts` for the words and link above the shop's header, or set it to `null` for no bar. Closing it lasts until the words change.
 - **Search:** `lib/search.ts` finds pieces and stores for the suggestions and for the results pages, in the browser. Add words shoppers use for the same thing to `alike` at the top.
 - **Explore:** edit `lib/explore.ts` for the order of the grid, how search results are mixed, which pieces suit which occasion, and the price ranges.
 - **Sideways rows:** use `Slider` in `components/slider.tsx`. It adds the arrows and never leaves an item sliced.

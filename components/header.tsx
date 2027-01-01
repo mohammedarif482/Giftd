@@ -18,7 +18,7 @@ export function Header() {
   const current = searched ? params.get("q") ?? "" : "";
   const [text, setText] = useState(current);
   useEffect(() => setText(current), [current]);
-  // While the hero is on the page the header is clear at the very top ("on"), white once something moves under it
+  // While the hero is on the page the header is clear until the hero starts to scroll ("on"), white once something moves under it
   // ("moved"), and takes over the hero's search when that has scrolled away ("past").
   const market = path === "/";
   const [seen, setSeen] = useState("");
@@ -27,7 +27,7 @@ export function Header() {
       const el = market && document.querySelector(".hero-search");
       // A hero that is still streaming in is in the document but not laid out yet
       if (!el || !el.getClientRects().length) return setSeen("");
-      setSeen(el.getBoundingClientRect().bottom < 60 ? "past" : scrollY > 4 ? "moved" : "on");
+      setSeen(el.getBoundingClientRect().bottom < 60 ? "past" : el.closest(".hero")!.getBoundingClientRect().top < -4 ? "moved" : "on");
     };
     look();
     addEventListener("scroll", look, { passive: true });

@@ -7,6 +7,7 @@ import { CatalogueProvider, useCatalogue } from "@/components/catalogue";
 import { MyOrdersView } from "@/components/orders";
 import { SignInView } from "@/components/sign-in-view";
 import { ShopProvider } from "@/components/shop";
+import { AnnouncementBar } from "@/components/announcement-bar";
 import { Header } from "@/components/header";
 import { MarketView } from "@/components/market-view";
 import { StoreView } from "@/components/store-view";
@@ -37,4 +38,4 @@ function Route() {
   if (a === "messages") return <MessagesView />;
   return <MarketView />;
 }
-createRoot(document.getElementById("root")!).render(<CatalogueProvider stores={sampleStores} pieces={samplePieces}><AuthProvider><ShopProvider><Header /><Route /><Footer scene={<FooterScene />} seam={<FooterSeam />} /><FloatingBag /></ShopProvider></AuthProvider></CatalogueProvider>);
+createRoot(document.getElementById("root")!).render(<CatalogueProvider stores={sampleStores} pieces={samplePieces}><AuthProvider><ShopProvider><AnnouncementBar /><Header /><Route /><Footer scene={<FooterScene />} seam={<FooterSeam />} /><FloatingBag /></ShopProvider></AuthProvider></CatalogueProvider>);
