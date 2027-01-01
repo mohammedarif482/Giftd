@@ -6,7 +6,7 @@ import { categories, img, priceLead, rupees } from "@/lib/data";
 import { occasions } from "@/lib/explore";
 import { marked, parse } from "@/lib/search";
 import { useCatalogue } from "./catalogue";
-import { Icon, MakerPhoto } from "./ui";
+import { CraftIcon, Icon, MakerPhoto } from "./ui";
 
 // Every idea here should return results from findPieces.
 const ideas = ["wedding sneakers", "a family portrait", "woven panels", "pressed flowers"];
@@ -67,7 +67,7 @@ export function SearchInput({ value, onChange, onSearch, category = "" }: { valu
       ...categories.map((c) => ({ ...c, icon: c.id, href: `/?category=${c.id}#shelves`, n: inCraft.filter((p) => (c.id === "personalised" ? p.personalised : p.category === c.id)).length, any: true })),
       ...occasions.map((o) => ({ id: o.id, name: o.name, icon: "gift" as const, href: `/explore?occasion=${o.id}`, n: inCraft.filter((p) => o.pieces.includes(p.slug)).length, any: o.pieces.some(catalogue.getPiece) })),
     ].map((t) => ({ ...t, named: t.any && starts(t.name) })).filter((t) => t.named || t.n).sort((a, b) => Number(b.named) - Number(a.named) || b.n - a.n);
-    all.splice(1, 0, { name: "Categories", row: true, options: topics.map((t) => ({ key: `topic-${t.id}`, href: t.href, body: <><Icon name={t.icon} /><span><Bold text={t.name} words={words} /></span></> })) });
+    all.splice(1, 0, { name: "Categories", row: true, options: topics.map((t) => ({ key: `topic-${t.id}`, href: t.href, body: <><CraftIcon name={t.icon} /><span><Bold text={t.name} words={words} /></span></> })) });
     const some = all.filter((g) => g.options.length);
     return some.length ? { none: false, groups: [...some, { name: "", options: [{ key: "all", words: typed, body: <><Icon name="search" /><span className="sug-text">See all results for “{typed}”</span></> }] }] } : { none: true, groups: [tries] };
   }, [open, typed, category, catalogue, recent]);

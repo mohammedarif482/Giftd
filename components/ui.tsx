@@ -54,8 +54,8 @@ export const Icon = ({ name, fill, className = "" }: { name: IconName; fill?: bo
   return <Glyph className={`icon ${className}`} weight={fill ? "fill" : "regular"} aria-hidden="true" />;
 };
 
-// Two-tone version in a logo colour, for the categories. "All" is the logo mark itself.
-export const CraftIcon = ({ name }: { name: "all" | ShelfId }) => {
+// Two-tone version in a logo colour, for the categories, and a gift for occasions. "All" is the logo mark itself.
+export const CraftIcon = ({ name }: { name: "all" | "gift" | ShelfId }) => {
   if (name === "all") return <Mark className="craft" />;
   const Glyph = icons[name];
   return <Glyph className={`craft craft-${name}`} weight="duotone" aria-hidden="true" />;
