@@ -6,7 +6,8 @@ import { categories, img, priceLead, rupees } from "@/lib/data";
 import { occasions } from "@/lib/explore";
 import { marked, parse } from "@/lib/search";
 import { useCatalogue } from "./catalogue";
-import { CraftIcon, Icon, MakerPhoto } from "./ui";
+import { StoryPhoto } from "./story-photo";
+import { CraftIcon, Icon } from "./ui";
 
 // Every idea here should return results from findPieces.
 const ideas = ["wedding sneakers", "a family portrait", "woven panels", "pressed flowers"];
@@ -50,7 +51,7 @@ export function SearchInput({ value, onChange, onSearch, category = "" }: { valu
 
   const { groups, none } = useMemo((): { groups: Group[]; none: boolean } => {
     if (!open) return { groups: [], none: false };
-    const store = (s: (typeof catalogue.stores)[number], words: string[]): Option => ({ key: `store-${s.slug}`, href: `/stores/${s.slug}`, body: <><MakerPhoto store={s} /><span className="sug-text"><span><Bold text={s.name} words={words} /></span><small><Bold text={s.maker} words={words} /> · {s.does}</small></span></> });
+    const store = (s: (typeof catalogue.stores)[number], words: string[]): Option => ({ key: `store-${s.slug}`, href: `/stores/${s.slug}`, body: <><StoryPhoto store={s} still /><span className="sug-text"><span><Bold text={s.name} words={words} /></span><small><Bold text={s.maker} words={words} /> · {s.does}</small></span></> });
     const word = (w: string, icon: "search" | "recent"): Option => ({ key: `${icon}-${w}`, words: w, body: <><Icon name={icon} /><span className="sug-text">{w}</span></> });
     const tries: Group = { name: "Try searching for", options: ideas.filter((w) => !recent.includes(w)).map((w) => word(w, "search")) };
     if (!typed) return { none: false, groups: [{ name: "Recent searches", options: recent.map((w) => word(w, "recent")) }, tries, { name: "Makers", options: catalogue.stores.slice(0, 3).map((s) => store(s, [])) }].filter((g) => g.options.length) };

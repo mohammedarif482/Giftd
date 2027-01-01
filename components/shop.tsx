@@ -6,11 +6,11 @@ import { Icon } from "./ui";
 
 export type Line = { id: string; slug: string; choice: Choice; qty: number };
 export type Prefs = { sort: string; autoplay: boolean; fill: boolean };
-// The bag, saved pieces and preferences stay in this browser, so they work without signing in. Orders, conversations and
+// The bag, saved pieces, watched stories and preferences stay in this browser, so they work without signing in. Orders, conversations and
 // profiles are in the database.
-type State = { bag: Line[]; saved: string[]; prefs: Prefs };
+type State = { bag: Line[]; saved: string[]; seen: string[]; prefs: Prefs };
 
-const empty: State = { bag: [], saved: [], prefs: { sort: "featured", autoplay: true, fill: true } };
+const empty: State = { bag: [], saved: [], seen: [], prefs: { sort: "featured", autoplay: true, fill: true } };
 const KEY = "giftd-v1";
 const lineId = (slug: string, choice: Choice) => slug + "|" + Object.entries(choice).map((e) => e.join("=")).join("|");
 
@@ -24,7 +24,7 @@ function useShopState() {
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(KEY) ?? "null");
-      if (stored) setState({ bag: stored.bag ?? [], saved: stored.saved ?? [], prefs: { ...empty.prefs, ...stored.prefs } });
+      if (stored) setState({ bag: stored.bag ?? [], saved: stored.saved ?? [], seen: stored.seen ?? [], prefs: { ...empty.prefs, ...stored.prefs } });
     } catch {}
     setReady(true);
   }, []);
@@ -55,11 +55,14 @@ function useShopState() {
     setState((s) => ({ ...s, bag: qty < 1 ? s.bag.filter((l) => l.id !== id) : s.bag.map((l) => (l.id === id ? { ...l, qty: Math.min(99, qty) } : l)) })), []);
   const toggleSaved = useCallback((slug: string) =>
     setState((s) => ({ ...s, saved: s.saved.includes(slug) ? s.saved.filter((x) => x !== slug) : [...s.saved, slug] })), []);
+  // Stories are gone from the ring after a day, so only the latest ones are worth remembering
+  const see = useCallback((story: string) =>
+    setState((s) => (s.seen.includes(story) ? s : { ...s, seen: [...s.seen, story].slice(-1000) })), []);
   const clearBag = useCallback(() => setState((s) => ({ ...s, bag: [] })), []);
   const setPrefs = useCallback((changes: Partial<Prefs>) => setState((s) => ({ ...s, prefs: { ...s.prefs, ...changes } })), []);
   const total = useMemo(() => bag.reduce((n, l) => n + priceOf(getPiece(l.slug)!, l.choice) * l.qty, 0), [bag, getPiece]);
   const count = useMemo(() => bag.reduce((n, l) => n + l.qty, 0), [bag]);
-  return { ...state, bag, ready, toast, setToast, add, setQty, clearBag, toggleSaved, setPrefs, total, count };
+  return { ...state, bag, ready, toast, setToast, add, setQty, clearBag, toggleSaved, see, setPrefs, total, count };
 }
 
 const Ctx = createContext<ReturnType<typeof useShopState> | null>(null);

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { img } from "@/lib/data";
 import { featuredArtisans } from "@/lib/highlights";
 import { useCatalogue } from "./catalogue";
+import { StoryRing } from "./story-photo";
 import { Icon, initials } from "./ui";
 
 // A spotlight on one maker at a time. The first in featuredArtisans opens, the arrows move on.
@@ -27,10 +28,10 @@ export function ArtistSpotlight() {
       <div className="spot" data-tone={tone(slug)}>
         <div className="spot-in" key={slug}>
           {/* A photo of the maker fills the arch. Until there is one, their initials stand in front of their own work. */}
-          <div className="portrait">
+          <StoryRing store={s} className="arch"><span className="portrait">
             <img src={img(s.photo ?? s.cover)} alt={s.photo ? s.maker : ""} data-work={!s.photo} />
             {!s.photo && <span aria-hidden="true">{initials(s)}</span>}
-          </div>
+          </span></StoryRing>
           <div className="spot-text">
             <p className="spot-does">{s.does}</p>
             <h3>{s.maker}</h3>

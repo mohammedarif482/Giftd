@@ -44,6 +44,45 @@ select public.review_store(t.id('store'), 'live');
 set local role anon; select t.act('');
 select t.ok((select price = 500 from public.pieces where slug = 'clay-mug'), 'once approved its pieces are public, with the price untouched by a stranger');
 
+-- Stories and highlights
+set local role anon; select t.act('');
+select t.ok((select count(*) = 25 and count(*) filter (where highlight_id is null) = 9 from public.stories) and (select count(*) = 9 from public.highlights), 'the example stories show, once each after two runs');
+set local role authenticated; select t.act('2');
+insert into public.highlights (store_id, name) values (t.id('store'), 'Mugs');
+insert into ids select 'hl', id from public.highlights where store_id = t.id('store');
+insert into public.stories (store_id, photo, title) values (t.id('store'), 'print', 'Kiln day');
+insert into public.stories (store_id, photo, title, highlight_id, piece_id) values (t.id('store'), 'print', 'Kept', t.id('hl'), (select id from public.pieces where slug = 'clay-mug'));
+select t.no(format('insert into public.highlights (store_id, name) values (%L, '' mugs'')', t.id('store')), 'duplicate key', 'two highlights cannot share a name');
+select t.no(format('insert into public.stories (store_id, photo, title) values (%L, ''https://evil.test/x.jpg'', ''x'')', t.id('store')), 'check constraint', 'a story''s photo must be ours');
+select t.no(format('insert into public.stories (store_id, photo, title, piece_id) values (%L, ''print'', ''x'', (select id from public.pieces where slug = ''fawn-shirt''))', t.id('store')), 'not in this store', 'a story cannot link to another store''s piece');
+select t.no('update public.stories set created_at = now()', 'permission denied', 'a maker cannot restart a story''s 24 hours');
+select t.act('5');
+select t.no(format('insert into public.stories (store_id, photo, title) values (%L, ''print'', ''x'')', t.id('store')), 'row-level security', 'nobody can add a story to another store');
+delete from public.stories; delete from public.highlights; update public.stories set title = 'Changed';
+set local role anon; select t.act('');
+select t.ok((select count(*) = 2 and bool_and(title <> 'Changed') from public.stories where store_id = t.id('store')), 'visitors see a new story, untouched by a stranger');
+select t.no(format('insert into public.stories (store_id, photo, title) values (%L, ''print'', ''x'')', t.id('store')), 'permission denied', 'visitors cannot add one');
+reset role; update public.stories set created_at = now() - interval '25 hours' where store_id = t.id('store');
+set local role anon;
+select t.ok((select count(*) = 1 and min(title) = 'Kept' from public.stories where store_id = t.id('store')), 'after 24 hours only the one in a highlight is left');
+set local role authenticated; select t.act('2');
+select t.ok((select count(*) = 2 from public.stories where store_id = t.id('store')), 'its maker still sees both');
+delete from public.highlights where id = t.id('hl');
+select t.ok((select count(*) = 2 and count(highlight_id) = 0 from public.stories where store_id = t.id('store')), 'removing a highlight leaves its stories with the maker');
+select t.no(format('insert into public.stories (store_id, photo, title) select %L, ''print'', ''x'' from generate_series(1, 21)', t.id('store')), '20 stories a day', 'there is a daily limit');
+set local role anon; select t.act('');
+
+-- The home page's highlights
+set local role authenticated; select t.act('2');
+select t.no('insert into public.home_highlights (name, position) values (''Mine'', 0)', 'row-level security', 'a maker cannot add to the home page');
+select t.act('1');
+insert into public.home_highlights (name, position) values ('Offers', 0);
+insert into public.home_slides (highlight_id, tag, title, piece_id, position) select h.id, 'Offer', 'Mugs', p.id, 0 from public.home_highlights h, public.pieces p where p.slug = 'clay-mug';
+select t.no('update public.home_slides set store_id = (select id from public.stores where slug = ''clay-co'')', 'check constraint', 'a slide opens one thing, not two');
+select t.act('2'); update public.home_slides set title = 'Changed'; delete from public.home_highlights;
+set local role anon; select t.act('');
+select t.ok((select count(*) = 1 and min(title) = 'Mugs' from public.home_slides), 'visitors see what the admin added, untouched by a maker');
+
 -- Buying ready-made
 set local role authenticated; select t.act('3');
 create function t.buy(checkout int, lines text, expected int) returns text language sql as $$ select format('select * from public.place_orders(%L, %L, %s, ''Bea'', ''+91 9000000003'', ''1 Main Road, Kochi'', ''682001'')', '00000000-0000-0000-0000-0000000001' || checkout, lines, expected) $$;

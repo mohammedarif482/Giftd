@@ -13,11 +13,11 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 // What the shop and both portals share. Each has its own layout inside this one.
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { stores, pieces } = await loadCatalogue();
+  const { stores, pieces, home } = await loadCatalogue();
   // Browser extensions can add attributes to <html> before React starts. This covers that one element only.
   return (
     <html lang="en" suppressHydrationWarning><body>
-      <CatalogueProvider stores={stores} pieces={pieces}><AuthProvider><ShopProvider><Suspense>{children}</Suspense></ShopProvider></AuthProvider></CatalogueProvider>
+      <CatalogueProvider stores={stores} pieces={pieces} home={home}><AuthProvider><ShopProvider><Suspense>{children}</Suspense></ShopProvider></AuthProvider></CatalogueProvider>
     </body></html>
   );
 }

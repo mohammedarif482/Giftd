@@ -8,6 +8,7 @@ import { OrderList } from "./orders";
 import { PieceList } from "./piece-list";
 import { monthTiles, Overview, Portal } from "./portal";
 import { ApplyForm } from "./store-editor";
+import { StoryList } from "./story-list";
 import { Icon } from "./ui";
 
 /** Everything under /partner. Its pages only ever show for someone with a store that wasn't turned down. */
@@ -16,7 +17,7 @@ export function PartnerPortal({ children }: { children: ReactNode }) {
   const inside = store && store.status !== "rejected";
   const links = inside ? [
     { href: "/partner", name: "Overview", icon: "overview" as const }, { href: "/partner/requests", name: "Requests", icon: "chat" as const, count: unread.selling },
-    { href: "/partner/orders", name: "Orders", icon: "orders" as const }, { href: "/partner/pieces", name: "Pieces", icon: "gift" as const }, { href: "/partner/store", name: "Your store", icon: "store" as const },
+    { href: "/partner/orders", name: "Orders", icon: "orders" as const }, { href: "/partner/pieces", name: "Pieces", icon: "gift" as const }, { href: "/partner/stories", name: "Stories", icon: "photo" as const }, { href: "/partner/store", name: "Your store", icon: "store" as const },
   ] : [];
   const note = store?.status === "pending" ? <p className="notice"><b>Waiting for approval.</b> You can add your pieces now. They go on sale when Giftd approves your store.</p>
     : store?.status === "paused" ? <p className="notice"><b>Your store is paused,</b> so buyers can’t see it. You can still finish open orders and requests.{store.review_note && ` From Giftd: ${store.review_note}`}</p> : undefined;
@@ -40,3 +41,4 @@ export function PartnerRequests() {
 }
 export const PartnerOrders = () => { const { store } = useAuth(); return <><h1 className="big">Orders</h1><OrderList side="seller" by={{ column: "store_id", id: store!.id }} /></>; };
 export const PartnerPieces = () => <PieceList storeId={useAuth().store!.id} />;
+export const PartnerStories = () => <StoryList store={useAuth().store!} />;

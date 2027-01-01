@@ -6,7 +6,8 @@ import { Gate, useAuth } from "./auth";
 import { useCatalogue } from "./catalogue";
 import { Inbox } from "./inbox";
 import { RequestForm } from "./request-form";
-import { Icon, MakerPhoto } from "./ui";
+import { StoryPhoto } from "./story-photo";
+import { Icon } from "./ui";
 
 function Mine() {
   const { buying, reloadChats } = useAuth();
@@ -25,7 +26,7 @@ export function MessagesView() {
     <main className="wrap page narrow">
       <h1 className="big">Message {store.maker}</h1>
       <div className="panel">
-        <p className="new-to"><MakerPhoto store={store} /><Link href={`/stores/${store.slug}`}>{store.name}</Link></p>
+        <p className="new-to"><StoryPhoto store={store} /><Link href={`/stores/${store.slug}`}>{store.name}</Link></p>
         {piece && <span className="msg-piece"><img src={img(piece.image)} alt="" />About {piece.name}</span>}
         <RequestForm key={store.slug} store={store} piece={piece} />
       </div>

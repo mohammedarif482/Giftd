@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
+import { email } from "@/lib/contact";
 
-export const contactEmail = "hello@giftd.me";
-export const Mail = () => <a href={`mailto:${contactEmail}`} style={{ textDecoration: "underline" }}>{contactEmail}</a>;
+export const Mail = () => <a href={`mailto:${email}`} style={{ textDecoration: "underline" }}>{email}</a>;
 
 /** A page that is only words, like the privacy policy. Each part is a heading and what goes under it. */
 export function PlainPage({ title, updated, lead, parts }: { title: string; updated: string; lead: ReactNode; parts: [string, ReactNode][] }) {

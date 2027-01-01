@@ -12,5 +12,7 @@ run tests/stub.sql
 for f in migrations/*.sql; do run "$f"; done
 run seed.sql
 run seed.sql
+run demo-stories.sql
+run demo-stories.sql
 run tests/marketplace.sql 2>&1 | grep -E "ok  |FAILED|ERROR" | sed 's/.*NOTICE:  //' | tee "$tmp/out"
 ! grep -qE "FAILED|ERROR" "$tmp/out" && echo "All passed"
