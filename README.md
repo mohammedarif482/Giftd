@@ -28,12 +28,12 @@ Someone who signs in with Google one day and by phone the next gets two separate
 
 | Route | What it does |
 | --- | --- |
-| `/` | Browse, search, category, gift filter, sort, pieces or makers |
+| `/` | Browse, search, category, gift filter, sort. Search results as all, products or makers |
 | `/explore` | Pieces, makers and occasions in one mixed grid, with filters |
 | `/stores/[slug]`, `/pieces/[slug]` | A maker's store, and one piece |
 | `/bag`, `/orders` | Checkout for ready-made pieces, and the buyer's orders |
 | `/messages` | The buyer's requests and chats with makers |
-| `/saved`, `/account`, `/preferences`, `/sign-in` | Saved pieces, details, settings |
+| `/wishlist`, `/account`, `/preferences`, `/sign-in` | Wishlist, details, settings |
 | `/partner` | For makers: apply, then overview, requests, orders, pieces, store |
 | `/admin` | For you: overview, stores to approve, pieces, orders, requests, people |
 
@@ -54,7 +54,7 @@ Prices, statuses, approvals and who can see what are all enforced in `supabase/m
 `supabase/tests/run.sh` checks them on a throwaway Postgres on your own computer.
 
 - `lib/catalogue.ts` loads stores and pieces, cached for five minutes and refreshed at once when one is edited in a portal.
-- `components/auth.tsx` knows who is signed in, `components/shop.tsx` keeps the bag and saved pieces in the browser.
+- `components/auth.tsx` knows who is signed in, `components/shop.tsx` keeps the bag and wishlist in the browser.
 
 ## Design system
 
@@ -65,7 +65,8 @@ All of it lives in the tokens at the top of `app/globals.css`. Use a token, not 
 - **Icons:** Phosphor, through `Icon` in `components/ui.tsx`. Regular weight, filled when on. Categories use the two-tone `CraftIcon`.
 - **Highlights:** edit `lib/highlights.ts`. Offers go in the `offers` list there and show first in Today’s updates. `featuredArtisans` picks who is in the Featured artisans cards and the Artist spotlight below them. Real customer stories go in `customerStories`.
 - **Makers' cover and photo:** makers add their own in the partner portal. Cover 2400 x 600, photo 600 x 600. Without a photo, initials show.
-- **Explore:** edit `lib/explore.ts` for the order of the grid, which pieces suit which occasion, and the price ranges.
+- **Search:** `lib/search.ts` finds pieces and stores for the suggestions and for the results pages, in the browser. Add words shoppers use for the same thing to `alike` at the top.
+- **Explore:** edit `lib/explore.ts` for the order of the grid, how search results are mixed, which pieces suit which occasion, and the price ranges.
 - **Sideways rows:** use `Slider` in `components/slider.tsx`. It adds the arrows and never leaves an item sliced.
 - **Categories:** `components/filters.tsx`. One row of folder tabs that sticks under the header. What is chosen lives in the address.
 

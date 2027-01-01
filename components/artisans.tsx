@@ -6,7 +6,7 @@ import { useCatalogue } from "./catalogue";
 import { Slider } from "./slider";
 import { Icon, MakerPhoto } from "./ui";
 
-// The one card for an artisan, used wherever they are listed: home, the Makers list and Explore
+// The one card for an artisan, used wherever they are listed: home, search, the Makers list and Explore
 export function ArtisanCard({ slug }: { slug: string }) {
   const { getStore, storePieces } = useCatalogue();
   const s = getStore(slug)!;

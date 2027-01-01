@@ -19,7 +19,7 @@ export function useMarket() {
     const s = next.toString();
     router.push(s ? `/?${s}` : "/", { scroll: false });
   };
-  return { q: params.get("q") ?? "", category: params.get("category") ?? "", gift: params.get("gift") === "1", sort: params.get("sort") ?? prefs.sort, makers: params.get("view") === "makers", set };
+  return { q: params.get("q") ?? "", category: params.get("category") ?? "", gift: params.get("gift") === "1", sort: params.get("sort") ?? prefs.sort, view: params.get("view") ?? "", set };
 }
 
 const crafts = [{ id: "all", name: "All" } as const, ...categories];
@@ -66,5 +66,16 @@ export function SortPick() {
       </select>
       <Icon name="down" />
     </label>
+  );
+}
+
+export type View = "all" | "products" | "makers";
+/** All, Products or Makers. The first of them is the one shown when nothing is chosen, so picking it gives "". */
+export function ViewTabs({ tabs, show, onPick }: { tabs: { id: View; n: number }[]; show: View; onPick: (view: string) => void }) {
+  const names = { all: "All", products: "Products", makers: "Makers" };
+  return (
+    <div className="seg" role="group" aria-label="Show">
+      {tabs.map((t) => <button type="button" key={t.id} aria-pressed={show === t.id} onClick={() => onPick(t.id === tabs[0].id ? "" : t.id)}>{names[t.id]} <small>{t.n}</small></button>)}
+    </div>
   );
 }

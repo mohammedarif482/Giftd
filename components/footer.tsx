@@ -17,7 +17,7 @@ const groups = (stores: Store[]) => [
   { name: "Shop", links: [{ name: "Explore all", href: "/explore" }, ...categories.map((c) => ({ name: c.name, href: `/?category=${c.id}#shelves` }))] },
   { name: "Occasions", links: occasions.map((o) => ({ name: o.name, href: `/explore?occasion=${o.id}` })) },
   { name: "Artisans", links: stores.slice(0, 6).map((s) => ({ name: s.maker, href: `/stores/${s.slug}` })) },
-  { name: "Yours", links: [{ name: "Orders", href: "/orders" }, { name: "Messages", href: "/messages" }, { name: "Saved", href: "/saved" }, { name: "Bag", href: "/bag" }, { name: "Account", href: "/account" }, { name: "Preferences", href: "/preferences" }, { name: "Sell on Giftd", href: "/partner" }] },
+  { name: "Yours", links: [{ name: "Orders", href: "/orders" }, { name: "Messages", href: "/messages" }, { name: "Wishlist", href: "/wishlist" }, { name: "Bag", href: "/bag" }, { name: "Account", href: "/account" }, { name: "Preferences", href: "/preferences" }, { name: "Sell on Giftd", href: "/partner" }] },
 ];
 
 const Contact = () => (

@@ -24,7 +24,8 @@ export function Slider({ as = "ul", className = "", whole, children, ...rest }: 
       item.toggleAttribute("data-cut", (back && r.left < box.left + ARROW - 1) || (next && r.right > box.right - ARROW + 1));
     }
   }, [whole]);
-  useEffect(look);
+  // Not after every render: showing an arrow is one too, and measuring again for that can go round in circles
+  useEffect(look, [look, children]);
   useEffect(() => {
     const el = row.current!;
     el.addEventListener("scroll", look, { passive: true });

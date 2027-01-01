@@ -84,8 +84,8 @@ export function SaveButton({ piece, label }: { piece: Piece; label?: boolean }) 
   const { saved, toggleSaved } = useShop();
   const on = saved.includes(piece.slug);
   return (
-    <button type="button" className={label ? "btn line" : "round save"} aria-pressed={on} aria-label={`${on ? "Remove" : "Save"} ${piece.name}`} onClick={() => toggleSaved(piece.slug)}>
-      <Icon name="heart" fill={on} />{label && (on ? "Saved" : "Save")}
+    <button type="button" className={label ? "btn line" : "round save"} aria-pressed={on} aria-label={on ? `Remove ${piece.name} from wishlist` : `Add ${piece.name} to wishlist`} onClick={() => toggleSaved(piece.slug)}>
+      <Icon name="heart" fill={on} />{label && (on ? "In wishlist" : "Add to wishlist")}
     </button>
   );
 }

@@ -12,7 +12,7 @@ import { MarketView } from "@/components/market-view";
 import { StoreView } from "@/components/store-view";
 import { PieceView } from "@/components/piece-view";
 import { BagView } from "@/components/bag-view";
-import { SavedView } from "@/components/saved-view";
+import { WishlistView } from "@/components/wishlist-view";
 import { MessagesView } from "@/components/messages-view";
 import { ExploreView } from "@/components/explore-view";
 import { AccountView } from "@/components/account-view";
@@ -28,7 +28,7 @@ function Route() {
   if (a === "stores" && getStore(slug)) return <StoreView key={slug} slug={slug} />;
   if (a === "pieces" && getPiece(slug)) return <PieceView key={slug} slug={slug} />;
   if (a === "bag") return <BagView />;
-  if (a === "saved") return <SavedView />;
+  if (a === "wishlist") return <WishlistView />;
   if (a === "explore") return <ExploreView />;
   if (a === "account") return <AccountView />;
   if (a === "preferences") return <PreferencesView />;

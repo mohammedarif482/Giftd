@@ -38,7 +38,7 @@ export function ProfileMenu({ path }: { path: string }) {
   };
   const here = (to: string) => (path === to ? "page" : undefined);
   const close = () => setOpen(false);
-  const on = ["/saved", "/orders", "/account", "/preferences"].includes(path);
+  const on = ["/wishlist", "/orders", "/account", "/preferences"].includes(path);
 
   return (
     <>
@@ -50,7 +50,7 @@ export function ProfileMenu({ path }: { path: string }) {
           <div className="menu" id="profile-menu">
             {profile && <p><b>{profile.name || "Your account"}</b><small>{profile.email || profile.phone}</small></p>}
             {user && <Link href="/orders" aria-current={here("/orders")} onClick={close}><Icon name="orders" />Orders</Link>}
-            <Link href="/saved" aria-current={here("/saved")} onClick={close}><Icon name="heart" />Saved{saved.length > 0 && <small>{saved.length}</small>}</Link>
+            <Link href="/wishlist" aria-current={here("/wishlist")} onClick={close}><Icon name="heart" />Wishlist{saved.length > 0 && <small>{saved.length}</small>}</Link>
             <Link href="/account" aria-current={here("/account")} onClick={close}><Icon name="account" />Account</Link>
             <Link href="/preferences" aria-current={here("/preferences")} onClick={close}><Icon name="preferences" />Preferences</Link>
             <Link href="/partner" onClick={close}><Icon name="store" />{store ? "Partner portal" : "Sell on Giftd"}{unread.selling > 0 && <small>{unread.selling}</small>}</Link>
@@ -62,7 +62,7 @@ export function ProfileMenu({ path }: { path: string }) {
       <dialog ref={ask} className="ask" aria-labelledby="ask-title" onClick={(e) => { if (e.target === ask.current) ask.current!.close(); }}>
         <div>
           <h2 id="ask-title">Log out?</h2>
-          <p>Your bag and saved pieces stay in this browser.</p>
+          <p>Your bag and wishlist stay in this browser.</p>
           <div className="btns"><button type="button" className="btn line grow" onClick={() => ask.current!.close()}>Cancel</button><button type="button" className="btn solid go grow" onClick={() => { ask.current!.close(); void signOut().then(() => setToast("You’re logged out")); }}>Log out</button></div>
         </div>
       </dialog>
