@@ -7,7 +7,8 @@ import { useCatalogue } from "./catalogue";
 import { Masonry } from "./masonry";
 import { RequestForm } from "./request-form";
 import { useShop } from "./shop";
-import { Icon, initials, MakerPhoto, OptionPicker, PieceCard, SaveButton, Stepper } from "./ui";
+import { StoryPhoto, StoryRing } from "./story-photo";
+import { Icon, initials, OptionPicker, PieceCard, SaveButton, Stepper } from "./ui";
 
 export function PieceView({ slug }: { slug: string }) {
   const { getPiece, getStore, storePieces, tone } = useCatalogue();
@@ -28,7 +29,7 @@ export function PieceView({ slug }: { slug: string }) {
         <div className="piece-info">
           <div className="piece-name">
             <h1 className="big">{piece.name}</h1>
-            <Link href={`/stores/${store.slug}`} className="byline"><MakerPhoto store={store} /><span>by <b>{store.maker}</b></span></Link>
+            <div className="byline"><StoryPhoto store={store} /><Link href={`/stores/${store.slug}`}>by <b>{store.maker}</b></Link></div>
           </div>
           <p className="price">{piece.personalised && <small>Starting from </small>}{rupees(priceOf(piece, choice))}</p>
           <p className="lead">{piece.about}</p>
@@ -58,12 +59,12 @@ export function PieceView({ slug }: { slug: string }) {
             </>
           )}
         </div>
-        <Link href={`/stores/${store.slug}`} className="made-by" data-tone={tone(store.slug)}>
+        <div className="made-by" data-tone={tone(store.slug)}>
           {/* The same arch as the Artist spotlight: their photo, or their initials in front of their work */}
-          <span className="portrait"><img src={img(store.photo ?? store.cover)} alt="" data-work={!store.photo} />{!store.photo && <span aria-hidden="true">{initials(store)}</span>}</span>
-          <span className="made-by-text"><small>Made by</small><b>{store.maker}</b><span>{store.about || store.does}</span><em>Visit store<Icon name="right" /></em></span>
+          <StoryRing store={store} className="arch"><span className="portrait"><img src={img(store.photo ?? store.cover)} alt="" data-work={!store.photo} />{!store.photo && <span aria-hidden="true">{initials(store)}</span>}</span></StoryRing>
+          <span className="made-by-text"><small>Made by</small><b>{store.maker}</b><span>{store.about || store.does}</span><Link href={`/stores/${store.slug}`} aria-label={`Visit ${store.maker}’s store`}>Visit store<Icon name="right" /></Link></span>
           {other && <img className="made-by-work" src={img(other.image)} alt="" />}
-        </Link>
+        </div>
       </div>
       {more.length > 0 && <section className="more"><h2>More from <Link href={`/stores/${store.slug}`}>{store.name}</Link></h2><Masonry>{more.map((p) => <PieceCard key={p.slug} piece={p} />)}</Masonry></section>}
     </main>

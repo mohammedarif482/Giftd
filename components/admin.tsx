@@ -19,7 +19,7 @@ export function AdminPortal({ children }: { children: ReactNode }) {
   const { admin } = useAuth();
   const links = admin ? [
     { href: "/admin", name: "Overview", icon: "overview" as const }, { href: "/admin/stores", name: "Stores", icon: "store" as const }, { href: "/admin/pieces", name: "Pieces", icon: "gift" as const },
-    { href: "/admin/orders", name: "Orders", icon: "orders" as const }, { href: "/admin/requests", name: "Requests", icon: "chat" as const }, { href: "/admin/people", name: "People", icon: "people" as const },
+    { href: "/admin/orders", name: "Orders", icon: "orders" as const }, { href: "/admin/requests", name: "Requests", icon: "chat" as const }, { href: "/admin/highlights", name: "Highlights", icon: "photo" as const }, { href: "/admin/people", name: "People", icon: "people" as const },
   ] : [];
   return <Portal name="Giftd admin" links={links}><Gate why="This part is for the people who run Giftd.">{admin ? children : <div className="empty"><Icon name="admin" /><h1 className="big">This account isn’t an admin</h1><p>Sign in with the one that is, or go back to the shop.</p><Link href="/" className="btn solid go">Go to the shop</Link></div>}</Gate></Portal>;
 }

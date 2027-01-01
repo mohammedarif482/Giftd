@@ -29,6 +29,12 @@ export async function call<T = void>(name: string, args: Record<string, unknown>
   return data as T;
 }
 
+/** Waits for a change to be saved, or throws something that can be shown */
+export async function save(query: PromiseLike<{ error: Failure | null }>) {
+  const { error } = await query;
+  if (error) throw explain(error);
+}
+
 /** Waits for a query and hands back its rows, or throws something that can be shown */
 export async function rows<T>(query: PromiseLike<{ data: unknown; error: Failure | null }>): Promise<T> {
   const { data, error } = await query;

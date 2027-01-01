@@ -4,6 +4,7 @@ import { ArmchairIcon as Armchair } from "@phosphor-icons/react/dist/csr/Armchai
 import { CaretDownIcon as CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { CaretLeftIcon as CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
 import { CaretRightIcon as CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { CaretUpIcon as CaretUp } from "@phosphor-icons/react/dist/csr/CaretUp";
 import { PauseIcon as Pause } from "@phosphor-icons/react/dist/csr/Pause";
 import { PencilSimpleLineIcon as PencilSimpleLine } from "@phosphor-icons/react/dist/csr/PencilSimpleLine";
 import { PlayIcon as Play } from "@phosphor-icons/react/dist/csr/Play";
@@ -43,7 +44,7 @@ import { useShop } from "./shop";
 
 // The app's one icon set: Phosphor, regular weight, filled when something is on. Imported one by one to keep the bundle small.
 const icons = {
-  search: MagnifyingGlass, recent: Clock, heart: Heart, bag: Handbag, chat: ChatCircle, plus: Plus, minus: Minus, share: Export, down: CaretDown, left: CaretLeft, right: CaretRight, pause: Pause, play: Play, close: X, gift: Gift, ok: CheckCircle, error: WarningCircle,
+  search: MagnifyingGlass, recent: Clock, heart: Heart, bag: Handbag, chat: ChatCircle, plus: Plus, minus: Minus, share: Export, down: CaretDown, up: CaretUp, left: CaretLeft, right: CaretRight, pause: Pause, play: Play, close: X, gift: Gift, ok: CheckCircle, error: WarningCircle,
   photo: Picture, orders: Package, quote: Receipt, admin: ShieldCheck, store: Storefront, people: Users, overview: ChartBar,
   mail: Envelope, instagram: Instagram, explore: Compass, profile: UserCircle, account: User, preferences: SlidersHorizontal, logout: SignOut,
   wear: TShirt, home: Armchair, portraits: UserRectangle, jewellery: SketchLogo, personalised: PencilSimpleLine,

@@ -6,6 +6,11 @@ export type StoreStatus = "pending" | "live" | "rejected" | "paused";
 export type StoreRow = { id: string; slug: string; owner: string | null; name: string; maker: string; does: string; about: string; cover: string | null; cover_at: string | null; photo: string | null; status: StoreStatus; review_note: string; created_at: string };
 export type PieceRow = { id: string; slug: string; store_id: string; name: string; category: CategoryId; section: string; price: number; days: number; image: string; image_w: number | null; image_h: number | null; alt: string; about: string; gift: boolean; personalised: boolean; options: OptionGroup[]; status: "live" | "hidden" };
 
+export type HighlightRow = { id: string; store_id: string; name: string; created_at: string };
+export type StoryRow = { id: string; store_id: string; highlight_id: string | null; piece_id: string | null; photo: string; title: string; body: string; created_at: string };
+export type HomeHighlightRow = { id: string; name: string; cover: string | null; position: number };
+export type HomeSlideRow = { id: string; highlight_id: string; tag: string; title: string; body: string; photo: string | null; piece_id: string | null; store_id: string | null; position: number };
+
 export type RequestStatus = "requested" | "discussing" | "quoted" | "accepted" | "cancelled";
 export type RequestRow = {
   id: string; buyer_id: string; store_id: string; buyer_name: string; store_name: string; maker_name: string; title: string; choice: Choice; status: RequestStatus;

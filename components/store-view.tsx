@@ -1,13 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { defaultChoice, img, missing, priceOf, rupees, type Piece } from "@/lib/data";
+import { storeStories } from "@/lib/stories";
 import { useCatalogue } from "./catalogue";
+import { HighlightRow } from "./highlights";
 import { Masonry } from "./masonry";
 import { Slider } from "./slider";
 import { useShop } from "./shop";
-import { BagSummary, Icon, MakerPhoto, OptionPicker, PieceCard } from "./ui";
+import { StoryPhoto } from "./story-photo";
+import { BagSummary, Icon, OptionPicker, PieceCard } from "./ui";
 
 function StorePiece({ piece, closed }: { piece: Piece; closed?: boolean }) {
   const { add } = useShop();
@@ -34,8 +37,10 @@ function StorePiece({ piece, closed }: { piece: Piece; closed?: boolean }) {
 }
 
 export function StoreView({ slug }: { slug: string }) {
-  const { getStore, storePieces } = useCatalogue();
+  const catalogue = useCatalogue();
+  const { getStore, storePieces } = catalogue;
   const store = getStore(slug)!;
+  const { kept } = useMemo(() => storeStories(store, catalogue, null), [store, catalogue]);
   const all = storePieces(slug);
   const { setToast } = useShop();
   const router = useRouter();
@@ -59,10 +64,11 @@ export function StoreView({ slug }: { slug: string }) {
         <button type="button" className="round" aria-label={`Share ${store.name}`} onClick={share}><Icon name="share" /></button>
       </div>
       <div className="store-head">
-        <MakerPhoto store={store} className="large" />
+        <StoryPhoto store={store} className="large" />
         <div><h1 className="big">{store.name}</h1><p className="lead">{store.does}, by {store.maker}</p></div>
         <Link href={`/messages?store=${slug}`} className="btn solid go"><Icon name="chat" />Message {store.maker.split(" ")[0]}</Link>
       </div>
+      {kept.length > 0 && <HighlightRow highlights={kept} className="store-highlights" label={`${store.name} highlights`} />}
       <div className="tabs" role="group" aria-label="Store sections">
         {([["pieces", "Pieces", all.length], ["gallery", "Gallery", all.length], ["about", "About", 0]] as const).map(([id, name, n]) => (
           <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{name}{n > 0 && <small>{n}</small>}</button>

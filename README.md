@@ -9,8 +9,8 @@ Without a database it runs as a demo: the sample catalogue shows, but nobody can
 
 ## Setting up Supabase
 
-1. Make a project at supabase.com. In its SQL Editor, run `supabase/migrations/20270101000000_marketplace.sql`, then
-   `supabase/seed.sql` if you want the sample stores and pieces.
+1. Make a project at supabase.com. In its SQL Editor, run every file in `supabase/migrations`, in order, then
+   `supabase/seed.sql` if you want the sample stores and pieces, and `supabase/demo-stories.sql` for example stories and highlights on them.
 2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key. Restart `npm run dev`.
 3. Under Authentication, URL Configuration, set the Site URL and add `http://localhost:3000/**` and `https://your-domain/**` as redirect URLs.
 4. Under Authentication, Providers, turn on **Google** (it needs an OAuth client from Google Cloud) and **Phone** (it needs an
@@ -34,8 +34,8 @@ Someone who signs in with Google one day and by phone the next gets two separate
 | `/bag`, `/orders` | Checkout for ready-made pieces, and the buyer's orders |
 | `/messages` | The buyer's requests and chats with makers |
 | `/wishlist`, `/account`, `/preferences`, `/sign-in` | Wishlist, details, settings |
-| `/partner` | For makers: apply, then overview, requests, orders, pieces, store |
-| `/admin` | For you: overview, stores to approve, pieces, orders, requests, people |
+| `/partner` | For makers: apply, then overview, requests, orders, pieces, stories, store |
+| `/admin` | For you: overview, stores to approve, pieces, orders, requests, home page highlights, people |
 
 ## How selling works
 
@@ -63,7 +63,8 @@ All of it lives in the tokens at the top of `app/globals.css`. Use a token, not 
 - **Type:** Figtree. Seven sizes (caption 12, small 13, body 14, lead 16, heading 18, title 26, display 40) and three weights (400 reading, 500 labels, 600 headings and prices).
 - **Colour:** the three logo colours each have a job. `--action` red is for buying (add to bag, check out, the floating bag, highlight buttons) and the announcement bar. `--brand` green is for finding your way (search, messages, links, focus, whatever is selected), with `.go` for its filled buttons. `--mark` mustard is for small marks (counts, tags, gifts) and the Go to bag button (`.gold`), always with dark text. Then `--text`, `--bg`, `--surface`, `--border`, and `--success` and `--error` for states.
 - **Icons:** Phosphor, through `Icon` in `components/ui.tsx`. Regular weight, filled when on. Categories use the two-tone `CraftIcon`.
-- **Highlights:** edit `lib/highlights.ts`. Offers go in the `offers` list there and show first in Today’s updates. `featuredArtisans` picks who is in the Featured artisans cards and the Artist spotlight below them. Real customer stories go in `customerStories`.
+- **Highlights:** admins edit the home page's under Highlights in the admin portal. Until they do, the built-in ones in `lib/highlights.ts` show. `featuredArtisans` there also picks who is in the Featured artisans cards and the Artist spotlight.
+- **Makers' stories:** separate from the home page highlights. Makers add them under Stories in the partner portal, and a story plays for 24 hours from the ring around their photo, wherever it shows (`StoryPhoto` and `StoryRing` in `components/story-photo.tsx`). Kept in a highlight, it stays on their store page. `lib/stories.ts` puts them together.
 - **Makers' cover and photo:** makers add their own in the partner portal. Cover 2400 x 600, photo 600 x 600. Without a photo, initials show.
 - **Announcement bar:** edit `lib/announcement.ts` for the words and link above the shop's header, or set it to `null` for no bar. Closing it lasts until the words change.
 - **Search:** `lib/search.ts` finds pieces and stores for the suggestions and for the results pages, in the browser. Add words shoppers use for the same thing to `alike` at the top.

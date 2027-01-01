@@ -35,7 +35,12 @@ export type Piece = {
 // cover and photo are file names or uploads, like a piece's image. Cover: 2400 x 600, kept clear at the lower left where the photo sits.
 // Photo: 600 x 600, face in the middle. Without a photo the maker's initials show. coverAt picks which part of a tall cover shows, 0% is its top.
 // closed: the store is on show, but no maker's account is linked to it yet, so nobody would get an order.
-export type Store = { slug: string; name: string; maker: string; does: string; about: string; cover: string; coverAt?: string; photo?: string; closed?: boolean };
+export type Store = { slug: string; name: string; maker: string; does: string; about: string; cover: string; coverAt?: string; photo?: string; closed?: boolean; highlights?: { id: string; name: string }[]; stories?: Story[] };
+// A maker's own story, oldest first. It shows for 24 hours after "at", and for good in the highlight it is kept in.
+export type Story = { id: string; image: string; title: string; text: string; piece?: string; highlight?: string; at: string };
+
+// One of Giftd's own highlights on the home page, as an admin wrote it
+export type HomeHighlight = { id: string; name: string; cover?: string; slides: { tag: string; title: string; text: string; image?: string; piece?: string; store?: string }[] };
 
 export const categories: { id: ShelfId; name: string }[] = [
   { id: "wear", name: "Wear" },
@@ -61,7 +66,7 @@ export const rupees = (n: number) => "₹" + n.toLocaleString("en-IN");
 export type Query = { q?: string; category?: string; gift?: boolean; sort?: string };
 
 export type Catalogue = ReturnType<typeof makeCatalogue>;
-export function makeCatalogue(stores: Store[], all: Piece[]) {
+export function makeCatalogue(stores: Store[], all: Piece[], home: HomeHighlight[] = []) {
   const storeBy = new Map(stores.map((s) => [s.slug, s]));
   const pieces = all.filter((p) => storeBy.has(p.store));
   const pieceBy = new Map(pieces.map((p) => [p.slug, p]));
@@ -111,7 +116,7 @@ export function makeCatalogue(stores: Store[], all: Piece[]) {
     return found;
   }
   return {
-    pieces, stores, getPiece, getStore, findPieces, search, storePieces,
+    pieces, stores, home, getPiece, getStore, findPieces, search, storePieces,
     // Each maker keeps the same logo colour everywhere: 0 mustard, 1 green, 2 red
     tone: (slug: string) => Math.max(0, stores.findIndex((s) => s.slug === slug)) % 3,
   };

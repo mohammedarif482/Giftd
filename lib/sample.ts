@@ -55,3 +55,15 @@ export const samplePieces: Piece[] = [
     about: "The one everybody asks about. Sealed inside, with a drain plug. Plants not included.",
     options: [{ name: "Finish", choices: [{ name: "Chalk white" }, { name: "Terracotta" }] }] },
 ];
+
+// Highlights made from those pieces. supabase/demo-stories.sql puts similar ones, and stories, in the database.
+const kept: [store: string, name: string, pieces: string[]][] = [
+  ["craft-aid", "Portraits", ["couple-canvas", "family-portrait", "festive-portrait"]], ["craft-aid", "Sets", ["portrait-trio"]],
+  ["pura-vida", "Woven", ["woven-panels", "woven-panel"]], ["pura-vida", "Planters", ["bust-planters", "bust-planter"]],
+  ["nadeem-shades", "Embroidery", ["fawn-shirt", "wedding-sneakers"]], ["artidio", "Flowers", ["flower-pendant"]], ["artidio", "Prints", ["botanical-wall", "botanical-print"]],
+];
+for (const s of sampleStores) {
+  const own = kept.filter(([store]) => store === s.slug);
+  s.highlights = own.map(([, name]) => ({ id: name, name }));
+  s.stories = own.flatMap(([, name, slugs]) => slugs.map((slug) => { const p = samplePieces.find((x) => x.slug === slug)!; return { id: slug, image: p.image, title: p.name, text: p.about, piece: slug, highlight: name, at: "2026-12-01T00:00:00Z" }; }));
+}
