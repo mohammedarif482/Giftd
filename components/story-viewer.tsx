@@ -6,10 +6,10 @@ import type { Highlight } from "@/lib/highlights";
 import { useShop } from "./shop";
 import { Icon } from "./ui";
 
-/** Plays highlights one slide at a time, from the one at "start". Used by the home page and by stores. Render it to open it, and stop rendering it in onClose. */
-export function StoryViewer({ highlights, start, onClose }: { highlights: Highlight[]; start: number; onClose: () => void }) {
-  const { prefs } = useShop();
-  const [at, setAt] = useState({ h: start, i: 0 });
+/** Plays highlights one slide at a time, from the one at "start", and its slide "from". Used by the home page and by stores. Render it to open it, and stop rendering it in onClose. */
+export function StoryViewer({ highlights, start, from = 0, onClose }: { highlights: Highlight[]; start: number; from?: number; onClose: () => void }) {
+  const { prefs, see } = useShop();
+  const [at, setAt] = useState({ h: start, i: from });
   const [paused, setPaused] = useState(!prefs.autoplay);
   const [held, setHeld] = useState(false);
   const box = useRef<HTMLDialogElement>(null);
@@ -41,6 +41,7 @@ export function StoryViewer({ highlights, start, onClose }: { highlights: Highli
   const tap = (by: 1 | -1) => { if (!moved.current) step(by); moved.current = false; };
 
   const now = highlights[at.h], slide = now.slides[at.i];
+  useEffect(() => { if (slide.story) see(slide.story); }, [slide.story, see]);
   return (
     <dialog ref={box} className="story" aria-label={now.name} onClose={onClose} onKeyDown={onKeyDown} onClick={(e) => { if (e.target === box.current) close(); }}>
       <div className="story-card" data-still={paused || held}>

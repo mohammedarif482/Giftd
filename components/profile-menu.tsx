@@ -38,7 +38,7 @@ export function ProfileMenu({ path }: { path: string }) {
   };
   const here = (to: string) => (path === to ? "page" : undefined);
   const close = () => setOpen(false);
-  const on = ["/wishlist", "/orders", "/account", "/preferences"].includes(path);
+  const on = ["/wishlist", "/orders", "/gift-cards", "/account", "/preferences", "/contact"].includes(path);
 
   return (
     <>
@@ -51,10 +51,12 @@ export function ProfileMenu({ path }: { path: string }) {
             {profile && <p><b>{profile.name || "Your account"}</b><small>{profile.email || profile.phone}</small></p>}
             {user && <Link href="/orders" aria-current={here("/orders")} onClick={close}><Icon name="orders" />Orders</Link>}
             <Link href="/wishlist" aria-current={here("/wishlist")} onClick={close}><Icon name="heart" />Wishlist{saved.length > 0 && <small>{saved.length}</small>}</Link>
+            <Link href="/gift-cards" aria-current={here("/gift-cards")} onClick={close}><Icon name="gift" />Gift cards</Link>
             <Link href="/account" aria-current={here("/account")} onClick={close}><Icon name="account" />Account</Link>
             <Link href="/preferences" aria-current={here("/preferences")} onClick={close}><Icon name="preferences" />Preferences</Link>
             <Link href="/partner" onClick={close}><Icon name="store" />{store ? "Partner portal" : "Sell on Giftd"}{unread.selling > 0 && <small>{unread.selling}</small>}</Link>
             {admin && <Link href="/admin" onClick={close}><Icon name="admin" />Admin portal</Link>}
+            <Link href="/contact" aria-current={here("/contact")} onClick={close}><Icon name="mail" />Contact us</Link>
             {user ? <button type="button" onClick={logout}><Icon name="logout" />Log out</button> : <Link href={signInPath(path)} onClick={close}><Icon name="profile" />Sign in</Link>}
           </div>
         )}

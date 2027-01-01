@@ -12,7 +12,7 @@ export function storeStories(store: Store, { getPiece }: Catalogue, now: number 
   const all = store.stories ?? [];
   const slide = (s: Story, tag: string): Slide => {
     const p = s.piece ? getPiece(s.piece) : undefined;
-    return { tag, title: s.title, text: s.text, image: s.image, ...(p && { href: `/pieces/${p.slug}`, action: seePiece(p) }) };
+    return { story: s.id, tag, title: s.title, text: s.text, image: s.image, ...(p && { href: `/pieces/${p.slug}`, action: seePiece(p) }) };
   };
   const fresh = now === null ? [] : all.filter((s) => hoursLeft(s.at, now) > 0);
   return {

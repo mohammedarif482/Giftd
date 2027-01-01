@@ -18,6 +18,8 @@
   --logo-gold:#c89421; --logo-red:#9a3627; --logo-green:#39725c;
   /* The ring around highlights. Red and green only meet through mustard, because mixed directly they turn brown */
   --logo-ring:conic-gradient(from 210deg in oklab,var(--logo-gold),var(--logo-red) 22% 34%,var(--logo-gold) 52%,var(--logo-green) 70% 84%,var(--logo-gold));
+  /* The same ring around a maker once their story has been watched */
+  --ring-seen:#bcc3bf;
 
   /* Type: one family, seven sizes, three weights (400 reading, 500 labels, 600 headings and prices) */
   --font:"Figtree Variable",Figtree,Arial,sans-serif;
@@ -284,6 +286,7 @@ main > .folders:first-child { margin-top:14px }
 .store-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px 24px; align-items:end; padding-inline:28px } .store-head .maker-photo { position:relative; grid-column:1/-1; margin-top:-64px } .store-head .lead { margin-top:2px }
 /* A maker's own story: the logo ring around their photo, wherever it shows. --out is how far the ring reaches, --in the gap before it. Their highlights sit in a row under their name. */
 .story-ring { --out:5px; --in:2.5px; position:relative; display:block; flex:none; padding:0; border:0; border-radius:50%; background:none; font:inherit; color:inherit } .story-ring::before { content:""; position:absolute; inset:calc(var(--out)*-1); border-radius:inherit; background:var(--logo-ring); transition:transform .2s } button.story-ring:hover::before { transform:scale(1.03) } .story-ring:focus-visible { outline-offset:calc(var(--out) + 2px) }
+.story-ring[data-seen=true]::before { inset:calc(1px - var(--out)); background:var(--ring-seen) }
 .story-ring :is(.maker-photo,.portrait) { position:relative; box-shadow:0 0 0 var(--in) var(--ring,var(--bg)) }
 .store-head .story-ring { --out:9px; --in:5px; grid-column:1/-1; justify-self:start; margin-top:-64px } .store-head .story-ring .maker-photo { margin-top:0 } .artisan-row .story-ring { --out:7px; --in:4px; z-index:1 }
 .story-ring.arch { --out:7px; --in:4px; --ring:color-mix(in srgb,var(--tone) 12%,var(--bg)); align-self:end; border-radius:139px 139px 0 0 } .arch .portrait { display:block } .made-by .arch { z-index:1; border-radius:66px 66px 0 0 } :is(.byline,.new-to) .story-ring { margin:0 5px }
@@ -300,6 +303,15 @@ main > .folders:first-child { margin-top:14px }
 .chip span { display:flex; align-items:center; justify-content:center; gap:4px; min-width:40px; min-height:var(--control); padding:0 12px; border:1px solid var(--border); border-radius:var(--r-s); background:var(--bg) } .chip:hover span { border-color:var(--border-strong) } .chip small { color:var(--text-muted) } .chip input:checked + span { background:var(--brand-tint); border-color:var(--brand); color:var(--brand-hover); font-weight:500 } .chip input:checked + span small { color:inherit }
 .swatch { padding:3px } .swatch i { display:block; width:28px; height:28px; border-radius:50%; border:1px solid rgb(26 29 27 / .16) } .swatch input:checked + i { box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--brand) } .chip :focus-visible + span,.swatch :focus-visible + i { outline:2px solid var(--brand); outline-offset:5px }
 .stepper { display:inline-flex; align-items:center; border:1px solid var(--border); border-radius:var(--r-full); height:var(--control); flex:none } .stepper button { width:36px; height:100%; display:grid; place-items:center; border:0; background:none; border-radius:var(--r-full) } .stepper button:hover { color:var(--brand) } .stepper .icon { width:14px } .stepper > span { min-width:18px; text-align:center; font-weight:500 }
+
+/* ---------- Contact us and gift cards: blocks in the logo's colours ---------- */
+.reach { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:20px } .reach a { position:relative; display:flex; flex-direction:column; height:100%; min-height:236px; padding:20px; border-radius:20px; background:var(--shade); background-blend-mode:soft-light,normal; color:var(--on-tone) }
+.reach a > .icon { width:28px; height:28px; margin-bottom:auto } .reach a > .icon:last-child { position:absolute; top:24px; right:20px; width:18px; height:18px; transition:transform .2s } .reach a:hover > .icon:last-child { transform:translateX(4px) } .reach small { margin-top:24px; font-weight:500 } .reach b { margin:2px 0 6px; font:600 20px/26px var(--font); letter-spacing:-.02em }
+.gift { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:24px clamp(28px,4.4vw,56px); align-items:start; margin-top:20px } .gift .form { gap:16px } .gift .form .muted button { padding:0; border:0; background:none; color:var(--brand); font-weight:500; text-decoration:underline }
+.gift-card { display:grid; grid-template-columns:minmax(0,1fr) 42%; min-height:340px; border-radius:24px; overflow:hidden; background:var(--shade); background-blend-mode:soft-light,normal; color:var(--on-tone) } .gift-card > div { display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:24px; overflow-wrap:anywhere }
+.gift-card i { display:grid; place-items:center; width:44px; height:44px; margin-bottom:auto; border-radius:50%; background:var(--bg) } .gift-card .mark { width:22px; height:22px } .gift-card b { margin-top:20px; font:600 var(--type-display) var(--font); letter-spacing:-.025em } .gift-card p { margin:4px 0 16px; font:400 var(--type-lead) var(--font) } .gift-card small { font-weight:500 } .gift-card img { width:100%; height:100%; min-height:0; object-fit:cover; border-radius:100% 0 0 0 }
+@media (min-width:821px) { .gift-card { position:sticky; top:calc(var(--stick) + 20px) } }
+@media (max-width:820px) { .reach,.gift { grid-template-columns:minmax(0,1fr) } .reach a { min-height:168px } .gift-card { min-height:240px } .gift-card > div { padding:18px } }
 
 /* ---------- Piece ---------- */
 .piece { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px clamp(28px,4.4vw,56px); align-items:start } .piece-shot img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:var(--r-m) } .piece-info { display:grid; gap:18px; max-width:460px }

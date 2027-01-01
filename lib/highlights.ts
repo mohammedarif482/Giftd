@@ -2,7 +2,8 @@
 // Each highlight opens as a story, one slide at a time, and a slide can link to a piece or a store.
 import { priceLead, rupees, type Catalogue, type Piece } from "./data";
 
-export type Slide = { tag: string; title: string; text: string; image?: string; href?: string; action?: string };
+// "story" is set on a maker's own story, so the browser can remember that it was watched
+export type Slide = { story?: string; tag: string; title: string; text: string; image?: string; href?: string; action?: string };
 export type Highlight = { id: string; name: string; cover?: string; slides: Slide[] };
 
 // Store addresses, in order. Used by the Featured artisans section and the Artist spotlight on the home page, and by the highlight of the same name.

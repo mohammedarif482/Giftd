@@ -3,12 +3,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import { categories, grain, type Store } from "@/lib/data";
+import { email, instagram } from "@/lib/contact";
 import { occasions } from "@/lib/explore";
 import { useCatalogue } from "./catalogue";
 import { Icon } from "./ui";
-
-const email = "hello@giftd.me";
-const instagram = { name: "@giftd.me", href: "https://www.instagram.com/giftd.me/" };
 
 // The line at the very bottom. Change the words here.
 const signOff = "Featuring Giftd talents, one handmade piece at a time";

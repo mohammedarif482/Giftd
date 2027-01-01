@@ -18,6 +18,8 @@ import { MessagesView } from "@/components/messages-view";
 import { ExploreView } from "@/components/explore-view";
 import { AccountView } from "@/components/account-view";
 import { PreferencesView } from "@/components/preferences-view";
+import { ContactView } from "@/components/contact-view";
+import { GiftCardsView } from "@/components/gift-cards-view";
 import { FloatingBag } from "@/components/floating-bag";
 import { Footer } from "@/components/footer";
 import { FooterScene, FooterSeam } from "@/components/footer-scene";
@@ -33,6 +35,8 @@ function Route() {
   if (a === "explore") return <ExploreView />;
   if (a === "account") return <AccountView />;
   if (a === "preferences") return <PreferencesView />;
+  if (a === "gift-cards") return <GiftCardsView />;
+  if (a === "contact") return <ContactView />;
   if (a === "orders") return <MyOrdersView />;
   if (a === "sign-in") return <SignInView />;
   if (a === "messages") return <MessagesView />;

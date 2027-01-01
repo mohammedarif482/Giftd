@@ -34,6 +34,7 @@ Someone who signs in with Google one day and by phone the next gets two separate
 | `/bag`, `/orders` | Checkout for ready-made pieces, and the buyer's orders |
 | `/messages` | The buyer's requests and chats with makers |
 | `/wishlist`, `/account`, `/preferences`, `/sign-in` | Wishlist, details, settings |
+| `/gift-cards`, `/contact` | Design a gift card and ask for it by email (nothing is sold or redeemed on the site yet), and how to reach you. The addresses are in `lib/contact.ts` |
 | `/partner` | For makers: apply, then overview, requests, orders, pieces, stories, store |
 | `/admin` | For you: overview, stores to approve, pieces, orders, requests, home page highlights, people |
 
@@ -64,7 +65,7 @@ All of it lives in the tokens at the top of `app/globals.css`. Use a token, not 
 - **Colour:** the three logo colours each have a job. `--action` red is for buying (add to bag, check out, the floating bag, highlight buttons) and the announcement bar. `--brand` green is for finding your way (search, messages, links, focus, whatever is selected), with `.go` for its filled buttons. `--mark` mustard is for small marks (counts, tags, gifts) and the Go to bag button (`.gold`), always with dark text. Then `--text`, `--bg`, `--surface`, `--border`, and `--success` and `--error` for states.
 - **Icons:** Phosphor, through `Icon` in `components/ui.tsx`. Regular weight, filled when on. Categories use the two-tone `CraftIcon`.
 - **Highlights:** admins edit the home page's under Highlights in the admin portal. Until they do, the built-in ones in `lib/highlights.ts` show. `featuredArtisans` there also picks who is in the Featured artisans cards and the Artist spotlight.
-- **Makers' stories:** separate from the home page highlights. Makers add them under Stories in the partner portal, and a story plays for 24 hours from the ring around their photo, wherever it shows (`StoryPhoto` and `StoryRing` in `components/story-photo.tsx`). Kept in a highlight, it stays on their store page. `lib/stories.ts` puts them together.
+- **Makers' stories:** separate from the home page highlights. Makers add them under Stories in the partner portal, and a story plays for 24 hours from the ring around their photo, wherever it shows (`StoryPhoto` and `StoryRing` in `components/story-photo.tsx`). The ring turns grey once the whole story has been watched, which is remembered in the browser. Kept in a highlight, it stays on their store page. `lib/stories.ts` puts them together.
 - **Makers' cover and photo:** makers add their own in the partner portal. Cover 2400 x 600, photo 600 x 600. Without a photo, initials show.
 - **Announcement bar:** edit `lib/announcement.ts` for the words and link above the shop's header, or set it to `null` for no bar. Closing it lasts until the words change.
 - **Search:** `lib/search.ts` finds pieces and stores for the suggestions and for the results pages, in the browser. Add words shoppers use for the same thing to `alike` at the top.
