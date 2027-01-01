@@ -1,5 +1,5 @@
 // What the Explore page shows and in what order. This is the one file to edit to change it.
-import { findPieces, getPiece, type Piece } from "./data";
+import type { Catalogue, Piece } from "./data";
 
 // Which pieces suit which occasion. Chosen from what each piece is, so adjust freely.
 export const occasions = [
@@ -17,7 +17,7 @@ export const prices = [
 ];
 
 // The page before anything is filtered: pieces, makers and occasions mixed. "big" takes two columns.
-// A piece added to lib/data.ts and not listed here still shows, at the end.
+// A piece not listed here still shows, at the end.
 export type Tile = { piece: string; big?: boolean } | { artist: string } | { occasion: string };
 const mix: Tile[] = [
   { piece: "fawn-shirt", big: true }, { occasion: "birthdays" }, { piece: "bust-planter" }, { piece: "flower-pendant" },
@@ -26,13 +26,13 @@ const mix: Tile[] = [
   { occasion: "housewarmings" }, { piece: "bust-planters" }, { artist: "nadeem-shades" }, { piece: "botanical-print" }, { artist: "craft-aid" }, { piece: "woven-panels" },
   { occasion: "parents" }, { piece: "portrait-trio" },
 ];
-export const exploreTiles = (): Tile[] => {
+export const exploreTiles = ({ getPiece, getStore, findPieces }: Catalogue): Tile[] => {
   const listed = new Set(mix.map((t) => "piece" in t && t.piece));
-  return [...mix.filter((t) => !("piece" in t) || getPiece(t.piece)), ...findPieces({}).filter((p) => !listed.has(p.slug)).map((p) => ({ piece: p.slug }))];
+  return [...mix.filter((t) => ("piece" in t ? getPiece(t.piece) : "artist" in t ? getStore(t.artist) : occasions.find((o) => o.id === t.occasion)?.pieces.some(getPiece))), ...findPieces({}).filter((p) => !listed.has(p.slug)).map((p) => ({ piece: p.slug }))];
 };
 
 export type ExploreQuery = { q: string; category: string; occasion: string; price: string; artist: string };
-export function explorePieces({ q, category, occasion, price, artist }: ExploreQuery): Piece[] {
+export function explorePieces({ findPieces }: Catalogue, { q, category, occasion, price, artist }: ExploreQuery): Piece[] {
   const suits = occasions.find((o) => o.id === occasion)?.pieces;
   const range = prices.find((p) => p.id === price);
   return findPieces({ q, category }).filter((p) => (!suits || suits.includes(p.slug)) && (!range || (p.price >= range.min && p.price <= range.max)) && (!artist || p.store === artist));

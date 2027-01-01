@@ -1,11 +1,14 @@
+"use client";
 import Link from "next/link";
-import { getPiece, img } from "@/lib/data";
+import { img } from "@/lib/data";
 import { occasions } from "@/lib/explore";
+import { useCatalogue } from "./catalogue";
 import { Icon } from "./ui";
 
 // Sits between the two artist sections on the home page. Each block opens Explore on that occasion, and the last opens all of it.
 // Names and pieces come from lib/explore.ts, and the photo is the occasion's first piece.
 export function ShopByOccasion() {
+  const { getPiece } = useCatalogue();
   const shown = occasions.map((o) => ({ ...o, found: o.pieces.flatMap((slug) => getPiece(slug) ?? []) })).filter((o) => o.found.length);
   return (
     <section className="wrap by-occasion" aria-labelledby="occasions-title">

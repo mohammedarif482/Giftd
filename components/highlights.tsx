@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { img } from "@/lib/data";
-import { highlights } from "@/lib/highlights";
+import { makeHighlights } from "@/lib/highlights";
+import { useCatalogue } from "./catalogue";
 import { Slider } from "./slider";
 import { useShop } from "./shop";
 import { Icon } from "./ui";
@@ -11,6 +12,8 @@ type At = { h: number; i: number };
 
 export function Highlights() {
   const { prefs } = useShop();
+  const catalogue = useCatalogue();
+  const highlights = useMemo(() => makeHighlights(catalogue), [catalogue]);
   const [at, setAt] = useState<At | null>(null);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);

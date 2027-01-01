@@ -1,15 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { getStore, img, storePieces } from "@/lib/data";
+import { img } from "@/lib/data";
 import { featuredArtisans } from "@/lib/highlights";
-import { Icon, initials, makerTone } from "./ui";
+import { useCatalogue } from "./catalogue";
+import { Icon, initials } from "./ui";
 
 // A spotlight on one maker at a time. The first in featuredArtisans opens, the arrows move on.
 export function ArtistSpotlight() {
   const [at, setAt] = useState(0);
-  const count = featuredArtisans.length;
-  const slug = featuredArtisans[at];
+  const catalogue = useCatalogue();
+  const { getStore, storePieces, tone } = catalogue;
+  const featured = featuredArtisans(catalogue), count = featured.length;
+  if (!count) return null;
+  const slug = featured[at % count];
   const s = getStore(slug)!;
   const first = s.maker.split(" ")[0];
   return (
@@ -18,9 +22,9 @@ export function ArtistSpotlight() {
         <h2 id="spotlight-title">Artist spotlight</h2>
         <button type="button" className="round" aria-label="Previous artist" onClick={() => setAt((at + count - 1) % count)}><Icon name="left" /></button>
         <button type="button" className="round" aria-label="Next artist" onClick={() => setAt((at + 1) % count)}><Icon name="right" /></button>
-        <span aria-live="polite">{at + 1} of {count}</span>
+        <span aria-live="polite">{(at % count) + 1} of {count}</span>
       </div>
-      <div className="spot" data-tone={makerTone(s)}>
+      <div className="spot" data-tone={tone(slug)}>
         <div className="spot-in" key={slug}>
           {/* A photo of the maker fills the arch. Until there is one, their initials stand in front of their own work. */}
           <div className="portrait">

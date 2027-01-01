@@ -5,12 +5,14 @@ import { useEffect, useState } from "react";
 import { wordmark } from "@/lib/data";
 import { SearchInput } from "./search-input";
 import { ProfileMenu } from "./profile-menu";
+import { useAuth } from "./auth";
 import { Icon, Mark } from "./ui";
 
 export function Header() {
   const params = useSearchParams();
   const path = usePathname();
   const router = useRouter();
+  const unread = useAuth().unread.buying;
   // The search box works on whichever of these pages you are on. From anywhere else it searches the home page.
   const searched = path === "/" || path === "/explore";
   const current = searched ? params.get("q") ?? "" : "";
@@ -53,7 +55,7 @@ export function Header() {
         </form>
         <nav className="actions" aria-label="Your account">
           <Link href="/explore" aria-label="Explore" data-on={path === "/explore"}><Icon name="explore" fill={path === "/explore"} /><span>Explore</span></Link>
-          <Link href="/messages" aria-label="Messages" data-on={path === "/messages"}><Icon name="chat" fill={path === "/messages"} /><span>Messages</span></Link>
+          <Link href="/messages" aria-label={unread ? `Messages, ${unread} unread` : "Messages"} data-on={path === "/messages"}><Icon name="chat" fill={path === "/messages"} /><span>Messages</span>{unread > 0 && <em className="dot">{unread}</em>}</Link>
           <ProfileMenu path={path} />
         </nav>
       </div>

@@ -5,15 +5,56 @@ Next.js (App Router), React and TypeScript, with plain CSS.
     npm install
     npm run dev        # http://localhost:3000
 
+Without a database it runs as a demo: the sample catalogue shows, but nobody can sign in, order or message.
+
+## Setting up Supabase
+
+1. Make a project at supabase.com. In its SQL Editor, run `supabase/migrations/20270101000000_marketplace.sql`, then
+   `supabase/seed.sql` if you want the sample stores and pieces.
+2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key. Restart `npm run dev`.
+3. Under Authentication, URL Configuration, set the Site URL and add `http://localhost:3000/**` and `https://your-domain/**` as redirect URLs.
+4. Under Authentication, Providers, turn on **Google** (it needs an OAuth client from Google Cloud) and **Phone** (it needs an
+   SMS provider, and sending to Indian numbers needs DLT registration). Set the code length to 6. Phone settings also take
+   test numbers with a fixed code, which is enough to try everything.
+5. Sign in to Giftd once yourself, then make yourself the admin in the SQL Editor. Admins can only be added there.
+
+        insert into public.admins select id from auth.users where email = 'you@example.com';
+
+6. Open `/admin/stores`. The sample stores belong to nobody, so they can't sell yet: give each to an account.
+
+Someone who signs in with Google one day and by phone the next gets two separate accounts.
+
+## Pages
+
 | Route | What it does |
 | --- | --- |
 | `/` | Browse, search, category, gift filter, sort, pieces or makers |
-| `/explore` | Pieces, makers and occasions in one mixed grid, with occasion, craft, price and artist filters |
-| `/stores/[slug]` | A maker's store: shelves, search, inline options, gallery |
-| `/pieces/[slug]` | One piece: options, quantity, save, ask for changes |
-| `/bag` | Bag by maker, delivery form, demo order |
-| `/saved`, `/messages` | Saved pieces, conversations with makers |
-| `/account`, `/preferences` | Demo profile and settings, kept in the browser. There is no sign-in yet |
+| `/explore` | Pieces, makers and occasions in one mixed grid, with filters |
+| `/stores/[slug]`, `/pieces/[slug]` | A maker's store, and one piece |
+| `/bag`, `/orders` | Checkout for ready-made pieces, and the buyer's orders |
+| `/messages` | The buyer's requests and chats with makers |
+| `/saved`, `/account`, `/preferences`, `/sign-in` | Saved pieces, details, settings |
+| `/partner` | For makers: apply, then overview, requests, orders, pieces, store |
+| `/admin` | For you: overview, stores to approve, pieces, orders, requests, people |
+
+## How selling works
+
+- **Ready-made** pieces have a fixed price and go through the bag. A bag with pieces from three makers becomes three orders.
+- **Personalised** pieces show "Starting from" and are ordered in chat. A request goes `requested` > `discussing` > `quoted` >
+  `accepted`, or `cancelled`. Only the maker can quote. Sending an edited quote replaces the one before it, and both stay visible.
+  The buyer accepts (which makes the order), asks for changes (back to `discussing`) or declines (`cancelled`).
+- **Orders** go `placed` > `making` > `dispatched` > `delivered`, or `cancelled`.
+- **No payment is taken.** Buyers and makers arrange it between them. `submit` in `components/bag-view.tsx` and `accept_quote`
+  in the migration are where it will go.
+- **Nobody is emailed or texted** about a new request, quote or order. They see it in the app.
+
+## Where the rules are
+
+Prices, statuses, approvals and who can see what are all enforced in `supabase/migrations`, not in the browser. Change them there.
+`supabase/tests/run.sh` checks them on a throwaway Postgres on your own computer.
+
+- `lib/catalogue.ts` loads stores and pieces, cached for five minutes and refreshed at once when one is edited in a portal.
+- `components/auth.tsx` knows who is signed in, `components/shop.tsx` keeps the bag and saved pieces in the browser.
 
 ## Design system
 
@@ -23,19 +64,14 @@ All of it lives in the tokens at the top of `app/globals.css`. Use a token, not 
 - **Colour:** the three logo colours each have a job. `--action` red is for buying (add to bag, check out, the floating bag, highlight buttons). `--brand` green is for finding your way (search, messages, links, focus, whatever is selected), with `.go` for its filled buttons. `--mark` mustard is for small marks (counts, tags, gifts) and the Go to bag button (`.gold`), always with dark text. Then `--text`, `--bg`, `--surface`, `--border`, and `--success` and `--error` for states.
 - **Icons:** Phosphor, through `Icon` in `components/ui.tsx`. Regular weight, filled when on. Categories use the two-tone `CraftIcon`.
 - **Highlights:** edit `lib/highlights.ts`. Offers go in the `offers` list there and show first in Today’s updates. `featuredArtisans` picks who is in the Featured artisans cards and the Artist spotlight below them. Real customer stories go in `customerStories`.
-- **Makers' cover and photo:** set `cover` and `photo` for each store in `lib/data.ts`. Cover 2400 x 600, photo 600 x 600, both .jpg in `public/img`. Without a photo, initials show.
+- **Makers' cover and photo:** makers add their own in the partner portal. Cover 2400 x 600, photo 600 x 600. Without a photo, initials show.
 - **Explore:** edit `lib/explore.ts` for the order of the grid, which pieces suit which occasion, and the price ranges.
 - **Sideways rows:** use `Slider` in `components/slider.tsx`. It adds the arrows and never leaves an item sliced.
 - **Categories:** `components/filters.tsx`. One row of folder tabs that sticks under the header. What is chosen lives in the address.
 
-## Where to connect the backend
-
-- `lib/data.ts` holds the sample catalogue. Views read it through the functions at the bottom of the file.
-- `components/shop.tsx` holds the bag, saved pieces, messages and orders, in localStorage under `giftd-v1`.
-- `submit` in `components/bag-view.tsx` is where payment goes. Recalculate prices on the server.
+## Before launch
 
 Names of stores and makers come from the old app screens. Prices, making times, descriptions and which maker sells
 what are sample content. Check you have the rights to the product photos before launch.
 
 `npm run preview:build` makes a static single-page copy in `preview/dist`.
-# Giftd

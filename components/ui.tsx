@@ -23,18 +23,27 @@ import { SketchLogoIcon as SketchLogo } from "@phosphor-icons/react/dist/csr/Ske
 import { SignOutIcon as SignOut } from "@phosphor-icons/react/dist/csr/SignOut";
 import { SlidersHorizontalIcon as SlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { TShirtIcon as TShirt } from "@phosphor-icons/react/dist/csr/TShirt";
+import { ImageIcon as Picture } from "@phosphor-icons/react/dist/csr/Image";
+import { PackageIcon as Package } from "@phosphor-icons/react/dist/csr/Package";
+import { ReceiptIcon as Receipt } from "@phosphor-icons/react/dist/csr/Receipt";
+import { ShieldCheckIcon as ShieldCheck } from "@phosphor-icons/react/dist/csr/ShieldCheck";
+import { StorefrontIcon as Storefront } from "@phosphor-icons/react/dist/csr/Storefront";
+import { UsersIcon as Users } from "@phosphor-icons/react/dist/csr/Users";
+import { ChartBarIcon as ChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { UserIcon as User } from "@phosphor-icons/react/dist/csr/User";
 import { UserCircleIcon as UserCircle } from "@phosphor-icons/react/dist/csr/UserCircle";
 import { UserRectangleIcon as UserRectangle } from "@phosphor-icons/react/dist/csr/UserRectangle";
 import { WarningCircleIcon as WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { XIcon as X } from "@phosphor-icons/react/dist/csr/X";
 import type { ReactNode } from "react";
-import { allStores, getStore, img, imgSize, rupees, type ShelfId, type Choice, type Piece, type Store } from "@/lib/data";
+import { img, imgSize, priceLead, rupees, type ShelfId, type Choice, type Piece, type Store } from "@/lib/data";
+import { useCatalogue } from "./catalogue";
 import { useShop } from "./shop";
 
 // The app's one icon set: Phosphor, regular weight, filled when something is on. Imported one by one to keep the bundle small.
 const icons = {
   search: MagnifyingGlass, heart: Heart, bag: Handbag, chat: ChatCircle, plus: Plus, minus: Minus, share: Export, down: CaretDown, left: CaretLeft, right: CaretRight, pause: Pause, play: Play, close: X, gift: Gift, ok: CheckCircle, error: WarningCircle,
+  photo: Picture, orders: Package, quote: Receipt, admin: ShieldCheck, store: Storefront, people: Users, overview: ChartBar,
   mail: Envelope, instagram: Instagram, explore: Compass, profile: UserCircle, account: User, preferences: SlidersHorizontal, logout: SignOut,
   wear: TShirt, home: Armchair, portraits: UserRectangle, jewellery: SketchLogo, personalised: PencilSimpleLine,
 };
@@ -59,17 +68,15 @@ export const Mark = ({ className = "mark" }: { className?: string }) => (
   </svg>
 );
 
-export const initials = (store: Store) => {
-  const names = store.maker.split(" ");
+export const initials = (store: { maker: string }) => {
+  const names = store.maker.trim().split(/\s+/);
   return (names[0][0] + (names.length > 1 ? names.at(-1)![0] : "")).toUpperCase();
 };
-// Each maker keeps the same logo colour everywhere: 0 mustard, 1 green, 2 red
-export const makerTone = (store: Store) => allStores().indexOf(store) % 3;
-
 // A maker's photo, or their initials until there is one
-export function MakerPhoto({ store, className = "" }: { store: Store; className?: string }) {
+export function MakerPhoto({ store, className = "" }: { store: Pick<Store, "slug" | "maker" | "photo">; className?: string }) {
+  const { tone } = useCatalogue();
   if (store.photo) return <img className={`maker-photo ${className}`} src={img(store.photo)} alt="" />;
-  return <span className={`maker-photo ${className}`} data-tone={makerTone(store)} aria-hidden="true">{initials(store)}</span>;
+  return <span className={`maker-photo ${className}`} data-tone={tone(store.slug)} aria-hidden="true">{initials(store)}</span>;
 }
 
 export function SaveButton({ piece, label }: { piece: Piece; label?: boolean }) {
@@ -84,15 +91,15 @@ export function SaveButton({ piece, label }: { piece: Piece; label?: boolean }) 
 
 // note replaces the store link, action sits beside the price, children open below it
 export function PieceCard({ piece, note, action, children }: { piece: Piece; note?: string; action?: ReactNode; children?: ReactNode }) {
-  const store = getStore(piece.store)!;
+  const store = useCatalogue().getStore(piece.store)!;
   return (
     <article className="card">
       <Link href={`/pieces/${piece.slug}`} className="card-link">
-        <span className="shot"><img src={img(piece.image)} {...imgSize(piece.image)} alt={piece.alt} loading="lazy" /></span>
+        <span className="shot"><img src={img(piece.image)} {...imgSize(piece)} alt={piece.alt} loading="lazy" /></span>
         <span className="card-name">{piece.name}</span>
       </Link>
       {note ? <span className="card-note">{note}</span> : <Link href={`/stores/${store.slug}`} className="card-store">{store.name}</Link>}
-      <span className="card-meta"><span><b>{piece.options.some((o) => o.choices.some((c) => c.add)) && "from "}{rupees(piece.price)}</b> <span>Made in {piece.days} days</span></span>{action}</span>
+      <span className="card-meta"><span><b>{priceLead(piece)}{rupees(piece.price)}</b> <span>Made in {piece.days} days</span></span>{action}</span>
       {children}
       <SaveButton piece={piece} />
     </article>

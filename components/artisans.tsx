@@ -1,11 +1,14 @@
+"use client";
 import Link from "next/link";
-import { getStore, img, storePieces } from "@/lib/data";
+import { img } from "@/lib/data";
 import { featuredArtisans } from "@/lib/highlights";
+import { useCatalogue } from "./catalogue";
 import { Slider } from "./slider";
 import { Icon, MakerPhoto } from "./ui";
 
 // The one card for an artisan, used wherever they are listed: home, the Makers list and Explore
 export function ArtisanCard({ slug }: { slug: string }) {
+  const { getStore, storePieces } = useCatalogue();
   const s = getStore(slug)!;
   const more = storePieces(slug).filter((p) => p.image !== s.cover).slice(0, 2);
   return (
@@ -18,10 +21,12 @@ export function ArtisanCard({ slug }: { slug: string }) {
 }
 
 export function FeaturedArtisans() {
+  const featured = featuredArtisans(useCatalogue());
+  if (!featured.length) return null;
   return (
     <section className="wrap artisans" aria-labelledby="artisans-title">
       <h2 id="artisans-title">Featured artisans</h2>
-      <Slider>{featuredArtisans.map((slug) => <li key={slug}><ArtisanCard slug={slug} /></li>)}</Slider>
+      <Slider>{featured.map((slug) => <li key={slug}><ArtisanCard slug={slug} /></li>)}</Slider>
     </section>
   );
 }

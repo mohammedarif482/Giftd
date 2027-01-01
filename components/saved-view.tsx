@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
-import { allPieces } from "@/lib/data";
+import { useCatalogue } from "./catalogue";
 import { Masonry } from "./masonry";
 import { useShop } from "./shop";
 import { Icon, PieceCard } from "./ui";
 
 export function SavedView() {
   const { saved, ready } = useShop();
-  const found = allPieces().filter((p) => saved.includes(p.slug));
+  const { pieces } = useCatalogue();
+  const found = pieces.filter((p) => saved.includes(p.slug));
   if (!ready) return <main className="wrap page" aria-busy="true" />;
   return (
     <main className="wrap page">

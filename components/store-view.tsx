@@ -2,18 +2,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { defaultChoice, getStore, img, missing, priceOf, rupees, storePieces, type Piece } from "@/lib/data";
+import { defaultChoice, img, missing, priceOf, rupees, type Piece } from "@/lib/data";
+import { useCatalogue } from "./catalogue";
 import { Masonry } from "./masonry";
 import { Slider } from "./slider";
 import { useShop } from "./shop";
 import { BagSummary, Icon, MakerPhoto, OptionPicker, PieceCard } from "./ui";
 
-function StorePiece({ piece }: { piece: Piece }) {
+function StorePiece({ piece, closed }: { piece: Piece; closed?: boolean }) {
   const { add } = useShop();
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState(() => defaultChoice(piece));
   const n = piece.options.length;
   const need = missing(piece, choice);
+  // Made to order, so it starts with a message from its own page
+  if (piece.personalised || closed) return <PieceCard piece={piece} note={piece.section} />;
   return (
     <PieceCard piece={piece} note={piece.section} action={
       <button type="button" className="round" aria-label={n ? `Choose options for ${piece.name}` : `Add ${piece.name} to bag`} aria-expanded={n ? open : undefined} onClick={() => (n ? setOpen(!open) : add(piece.slug, choice))}>
@@ -31,6 +34,7 @@ function StorePiece({ piece }: { piece: Piece }) {
 }
 
 export function StoreView({ slug }: { slug: string }) {
+  const { getStore, storePieces } = useCatalogue();
   const store = getStore(slug)!;
   const all = storePieces(slug);
   const { setToast } = useShop();
@@ -78,7 +82,7 @@ export function StoreView({ slug }: { slug: string }) {
           </aside>
           <div>
             {shown.length === 0 && <p className="muted">No pieces match “{q}” here.</p>}
-            <Masonry tight>{shown.flatMap((s) => found.filter((p) => p.section === s)).map((p) => <StorePiece key={p.slug} piece={p} />)}</Masonry>
+            <Masonry tight>{shown.flatMap((s) => found.filter((p) => p.section === s)).map((p) => <StorePiece key={p.slug} piece={p} closed={store.closed} />)}</Masonry>
           </div>
           <aside className="sticky"><BagSummary store={store.name} /></aside>
         </div>

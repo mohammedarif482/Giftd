@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { signInPath, useAuth } from "./auth";
 import { useShop } from "./shop";
 import { Icon } from "./ui";
 
 export function ProfileMenu({ path }: { path: string }) {
-  const { profile, saved, setProfile, setToast } = useShop();
+  const { saved, setToast } = useShop();
+  const { user, profile, store, admin, unread, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -32,33 +34,36 @@ export function ProfileMenu({ path }: { path: string }) {
   const logout = () => {
     setOpen(false);
     button.current!.focus();
-    if (profile) ask.current!.showModal(); else setToast("You’re not logged in. Add your details in Account.");
+    ask.current!.showModal();
   };
   const here = (to: string) => (path === to ? "page" : undefined);
   const close = () => setOpen(false);
-  const on = ["/saved", "/account", "/preferences"].includes(path);
+  const on = ["/saved", "/orders", "/account", "/preferences"].includes(path);
 
   return (
     <>
       <div className="profile" ref={box} onKeyDown={onKeyDown}>
         <button type="button" ref={button} aria-label="Profile" aria-expanded={open} aria-controls="profile-menu" data-on={on} onClick={() => setOpen(!open)}>
-          {profile ? <i className="avatar" aria-hidden="true">{[...profile.name][0].toUpperCase()}</i> : <Icon name="profile" fill={on} />}<span>Profile</span><Icon name="down" className="caret" />
+          {user ? <i className="avatar" aria-hidden="true">{([...(profile?.name ?? "")][0] ?? "G").toUpperCase()}</i> : <Icon name="profile" fill={on} />}<span>Profile</span><Icon name="down" className="caret" />
         </button>
         {open && (
           <div className="menu" id="profile-menu">
-            {profile && <p><b>{profile.name}</b>{profile.email && <small>{profile.email}</small>}</p>}
+            {profile && <p><b>{profile.name || "Your account"}</b><small>{profile.email || profile.phone}</small></p>}
+            {user && <Link href="/orders" aria-current={here("/orders")} onClick={close}><Icon name="orders" />Orders</Link>}
             <Link href="/saved" aria-current={here("/saved")} onClick={close}><Icon name="heart" />Saved{saved.length > 0 && <small>{saved.length}</small>}</Link>
             <Link href="/account" aria-current={here("/account")} onClick={close}><Icon name="account" />Account</Link>
             <Link href="/preferences" aria-current={here("/preferences")} onClick={close}><Icon name="preferences" />Preferences</Link>
-            <button type="button" onClick={logout}><Icon name="logout" />Logout</button>
+            <Link href="/partner" onClick={close}><Icon name="store" />{store ? "Partner portal" : "Sell on Giftd"}{unread.selling > 0 && <small>{unread.selling}</small>}</Link>
+            {admin && <Link href="/admin" onClick={close}><Icon name="admin" />Admin portal</Link>}
+            {user ? <button type="button" onClick={logout}><Icon name="logout" />Log out</button> : <Link href={signInPath(path)} onClick={close}><Icon name="profile" />Sign in</Link>}
           </div>
         )}
       </div>
       <dialog ref={ask} className="ask" aria-labelledby="ask-title" onClick={(e) => { if (e.target === ask.current) ask.current!.close(); }}>
         <div>
           <h2 id="ask-title">Log out?</h2>
-          <p>This clears your name and delivery details from this browser. Your bag and saved pieces stay.</p>
-          <div className="btns"><button type="button" className="btn line grow" onClick={() => ask.current!.close()}>Cancel</button><button type="button" className="btn solid go grow" onClick={() => { ask.current!.close(); setProfile(null); setToast("You’re logged out"); }}>Log out</button></div>
+          <p>Your bag and saved pieces stay in this browser.</p>
+          <div className="btns"><button type="button" className="btn line grow" onClick={() => ask.current!.close()}>Cancel</button><button type="button" className="btn solid go grow" onClick={() => { ask.current!.close(); void signOut().then(() => setToast("You’re logged out")); }}>Log out</button></div>
         </div>
       </dialog>
     </>

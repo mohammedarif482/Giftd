@@ -15,7 +15,7 @@ function go(to: string, scroll = true) {
 const useRoute = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => route);
 export const usePathname = () => useRoute().split("?")[0];
 export const useSearchParams = () => new URLSearchParams(useRoute().split("?")[1] ?? "");
-export const useRouter = () => ({ push: (to: string, o?: { scroll?: boolean }) => go(to, o?.scroll !== false) });
-export default function Link({ href, ...rest }: ComponentProps<"a"> & { href: string }) {
-  return <a href="#main" {...rest} onClick={(e) => { e.preventDefault(); go(href); }} />;
+export const useRouter = () => ({ push: (to: string, o?: { scroll?: boolean }) => go(to, o?.scroll !== false), replace: (to: string) => go(to) });
+export default function Link({ href, scroll, ...rest }: ComponentProps<"a"> & { href: string; scroll?: boolean }) {
+  return <a href="#main" {...rest} onClick={(e) => { e.preventDefault(); go(href, scroll !== false); }} />;
 }

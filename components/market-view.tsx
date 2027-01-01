@@ -1,7 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { allStores, categories, findPieces } from "@/lib/data";
+import { categories } from "@/lib/data";
 import { ArtisanCard, FeaturedArtisans } from "./artisans";
+import { useCatalogue } from "./catalogue";
 import { CategoryTabs, SortPick, useMarket } from "./filters";
 import { Hero } from "./hero";
 import { Masonry } from "./masonry";
@@ -11,10 +12,11 @@ import { Icon, PieceCard } from "./ui";
 
 export function MarketView() {
   const router = useRouter();
+  const catalogue = useCatalogue();
   const { q, category, gift, sort, makers, set } = useMarket();
-  const found = findPieces({ q, category, gift, sort });
+  const found = catalogue.findPieces({ q, category, gift, sort });
   const slugs = new Set(found.map((p) => p.store));
-  const stores = allStores().filter((s) => slugs.has(s.slug));
+  const stores = catalogue.stores.filter((s) => slugs.has(s.slug));
   const title = q ? `Results for “${q}”` : categories.find((c) => c.id === category)?.name ?? "Everything handmade";
 
   return (

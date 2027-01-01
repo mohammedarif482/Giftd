@@ -1,45 +1,35 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { allStores, getPiece, getStore, img } from "@/lib/data";
-import { Slider } from "./slider";
-import { useShop } from "./shop";
-import { MakerPhoto } from "./ui";
+import { img } from "@/lib/data";
+import { Gate, useAuth } from "./auth";
+import { useCatalogue } from "./catalogue";
+import { Inbox } from "./inbox";
+import { RequestForm } from "./request-form";
+import { Icon, MakerPhoto } from "./ui";
+
+function Mine() {
+  const { buying, reloadChats } = useAuth();
+  const openId = useSearchParams().get("request") ?? "";
+  if (!buying.length) return <div className="empty"><Icon name="chat" /><h1 className="big">No messages yet</h1><p>Find a personalised piece and tell its maker how you’d like it.</p><Link href="/?category=personalised#shelves" className="btn solid go">See personalised pieces</Link></div>;
+  return <><h1 className="big">Messages</h1><Inbox list={buying} side="buyer" base="/messages" openId={openId} onChange={reloadChats} /></>;
+}
 
 export function MessagesView() {
-  const { messages, send } = useShop();
   const params = useSearchParams();
-  const store = getStore(params.get("store") ?? "") ?? allStores()[0];
-  const about = getPiece(params.get("piece") ?? "");
-  const [text, setText] = useState("");
-  const thread = messages.filter((m) => m.store === store.slug);
-  const first = store.maker.split(" ")[0];
-  return (
-    <main className="wrap page">
-      <div className="inbox">
-        <aside><h1>Messages</h1><Slider as="nav" aria-label="Makers">
-          {allStores().map((s) => {
-            const last = messages.filter((m) => m.store === s.slug).at(-1);
-            return <Link key={s.slug} href={`/messages?store=${s.slug}`} aria-current={s.slug === store.slug ? "page" : undefined}><MakerPhoto store={s} /><span><b>{s.name}</b><small>{last ? last.text : s.maker}</small></span></Link>;
-          })}
-        </Slider></aside>
-        <section className="thread" aria-label={`Conversation with ${store.maker}`}>
-          <h2><MakerPhoto store={store} /><span>{store.maker}, <Link href={`/stores/${store.slug}`}>{store.name}</Link></span></h2>
-          <div className="msgs" aria-live="polite">
-            {thread.length === 0 && <p className="muted">Tell {first} what you have in mind: who it’s for, the colours, the date you need it.</p>}
-            {thread.map((m) => {
-              const p = m.piece ? getPiece(m.piece) : undefined;
-              return <div className="msg" key={m.at}>{p && <span className="msg-piece"><img src={img(p.image)} alt="" />{p.name}</span>}{m.text}</div>;
-            })}
-            {thread.length > 0 && <p className="muted end">Saved on this device</p>}
-          </div>
-          <form onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; send({ store: store.slug, text: text.trim(), piece: about?.store === store.slug ? about.slug : undefined }); setText(""); }}>
-            {about?.store === store.slug && <span className="msg-piece"><img src={img(about.image)} alt="" />About {about.name}</span>}
-            <div><input type="text" aria-label={`Message ${first}`} placeholder={`Message ${first}`} value={text} onChange={(e) => setText(e.target.value)} /><button className="btn solid go">Send</button></div>
-          </form>
-        </section>
+  const { getStore, getPiece } = useCatalogue();
+  // ?store= starts a new conversation, about a piece if there is one
+  const store = getStore(params.get("store") ?? "");
+  const asked = getPiece(params.get("piece") ?? ""), piece = asked?.store === store?.slug ? asked : undefined;
+  if (store) return (
+    <main className="wrap page narrow">
+      <h1 className="big">Message {store.maker}</h1>
+      <div className="panel">
+        <p className="new-to"><MakerPhoto store={store} /><Link href={`/stores/${store.slug}`}>{store.name}</Link></p>
+        {piece && <span className="msg-piece"><img src={img(piece.image)} alt="" />About {piece.name}</span>}
+        <RequestForm key={store.slug} store={store} piece={piece} />
       </div>
     </main>
   );
+  return <main className="wrap page"><Gate why="Your conversations with makers are kept with your account."><Mine /></Gate></main>;
 }

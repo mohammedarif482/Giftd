@@ -1,12 +1,17 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { defaultChoice, getPiece, getStore, img, missing, priceOf, rupees, storePieces } from "@/lib/data";
+import { defaultChoice, img, missing, priceOf, rupees } from "@/lib/data";
+import { useCatalogue } from "./catalogue";
 import { Masonry } from "./masonry";
+import { RequestForm } from "./request-form";
 import { useShop } from "./shop";
 import { Icon, OptionPicker, PieceCard, SaveButton, Stepper } from "./ui";
 
 export function PieceView({ slug }: { slug: string }) {
+  const { getPiece, getStore, storePieces } = useCatalogue();
+  const router = useRouter();
   const piece = getPiece(slug)!;
   const store = getStore(piece.store)!;
   const { add } = useShop();
@@ -21,18 +26,33 @@ export function PieceView({ slug }: { slug: string }) {
         <div className="piece-shot"><img src={img(piece.image)} alt={piece.alt} /></div>
         <div className="piece-info">
           <h1 className="big">{piece.name}</h1>
-          <p className="price">{rupees(priceOf(piece, choice))}</p>
+          <p className="price">{piece.personalised && <small>Starting from </small>}{rupees(priceOf(piece, choice))}</p>
           <p className="lead">{piece.about}</p>
           <OptionPicker piece={piece} choice={choice} onChange={setChoice} id="piece" />
-          <div className="buy">
-            <Stepper qty={qty} onChange={(n) => setQty(Math.max(1, n))} name={piece.name} />
-            <button type="button" className="btn solid grow" disabled={!!need} onClick={() => { add(slug, choice, qty); setQty(1); }}>{need ? `Choose a ${need}` : "Add to bag"}</button>
-            <SaveButton piece={piece} label />
-          </div>
-          <div className="panel maker">
-            <p><b>{store.maker} makes this in about {piece.days} days.</b><br />Want it another way? Ask before you order.</p>
-            <Link href={`/messages?store=${store.slug}&piece=${slug}`} className="btn line"><Icon name="chat" />Ask for changes</Link>
-          </div>
+          {piece.personalised ? (
+            <>
+              <div className="panel maker">
+                <p><b>{store.maker} makes this for you, in about {piece.days} days.</b></p>
+                <RequestForm store={store} piece={piece} choice={choice} />
+              </div>
+              <div className="buy"><SaveButton piece={piece} label /></div>
+            </>
+          ) : (
+            <>
+              {store.closed ? <p className="muted">{store.name} isn’t taking orders yet.</p> : (
+                <div className="buy">
+                  <Stepper qty={qty} onChange={(n) => setQty(Math.min(99, Math.max(1, n)))} name={piece.name} />
+                  <button type="button" className="btn line grow" disabled={!!need} onClick={() => { add(slug, choice, qty); setQty(1); }}>{need ? `Choose a ${need}` : "Add to bag"}</button>
+                  <button type="button" className="btn solid grow" disabled={!!need} onClick={() => { add(slug, choice, qty); router.push("/bag"); }}>Buy now</button>
+                </div>
+              )}
+              <div className="buy"><SaveButton piece={piece} label /></div>
+              <div className="panel maker">
+                <p><b>{store.maker} makes this in about {piece.days} days.</b><br />Want it another way? Ask before you order.</p>
+                <Link href={`/messages?store=${store.slug}&piece=${slug}`} className="btn line"><Icon name="chat" />Ask for changes</Link>
+              </div>
+            </>
+          )}
         </div>
       </div>
       {more.length > 0 && <section className="more"><h2>More from <Link href={`/stores/${store.slug}`}>{store.name}</Link></h2><Masonry>{more.map((p) => <PieceCard key={p.slug} piece={p} />)}</Masonry></section>}

@@ -1,7 +1,11 @@
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/figtree/index.css";
 import "../app/globals.css";
-import { getPiece, getStore } from "@/lib/data";
+import { samplePieces, sampleStores } from "@/lib/sample";
+import { AuthProvider } from "@/components/auth";
+import { CatalogueProvider, useCatalogue } from "@/components/catalogue";
+import { MyOrdersView } from "@/components/orders";
+import { SignInView } from "@/components/sign-in-view";
 import { ShopProvider } from "@/components/shop";
 import { Header } from "@/components/header";
 import { MarketView } from "@/components/market-view";
@@ -17,7 +21,9 @@ import { FloatingBag } from "@/components/floating-bag";
 import { Footer } from "@/components/footer";
 import { FooterScene, FooterSeam } from "@/components/footer-scene";
 import { usePathname } from "next/navigation";
+// Always the sample catalogue, with nothing to sign in to
 function Route() {
+  const { getPiece, getStore } = useCatalogue();
   const [, a, slug] = usePathname().split("/");
   if (a === "stores" && getStore(slug)) return <StoreView key={slug} slug={slug} />;
   if (a === "pieces" && getPiece(slug)) return <PieceView key={slug} slug={slug} />;
@@ -26,7 +32,9 @@ function Route() {
   if (a === "explore") return <ExploreView />;
   if (a === "account") return <AccountView />;
   if (a === "preferences") return <PreferencesView />;
+  if (a === "orders") return <MyOrdersView />;
+  if (a === "sign-in") return <SignInView />;
   if (a === "messages") return <MessagesView />;
   return <MarketView />;
 }
-createRoot(document.getElementById("root")!).render(<ShopProvider><Header /><Route /><Footer scene={<FooterScene />} seam={<FooterSeam />} /><FloatingBag /></ShopProvider>);
+createRoot(document.getElementById("root")!).render(<CatalogueProvider stores={sampleStores} pieces={samplePieces}><AuthProvider><ShopProvider><Header /><Route /><Footer scene={<FooterScene />} seam={<FooterSeam />} /><FloatingBag /></ShopProvider></AuthProvider></CatalogueProvider>);
